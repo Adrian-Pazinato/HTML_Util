@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-900 text-slate-100">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Imagem 16:7</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .aspect-16-7 {
+            aspect-ratio: 16 / 7;
+        }
+
+        .grid-overlay {
+            background-image:
+                linear-gradient(to right, rgba(255, 0, 0, 1) 1px, 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 1) 1px, 1px);
+            background-size: 33.333% 33.333%;
+        }
+
+        .cursor-grab {
+            cursor: grab;
+        }
+
+        .cursor-grabbing {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+
+<body
+    class="h-full flex flex-col justify-between overflow-x-hidden antialiased selection:bg-indigo-500 selection:text-white">
+
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div
+                    class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid font-bold fa-crop-simple text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-none text-slate-100">CortaFoto <span
+                            class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-mono border border-indigo-500/30">16:7</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-0.5">16:7</p>
+                </div>
+            </div>
+
+            <div id="topStats"
+                class="hidden sm:flex items-center space-x-4 text-xs text-slate-400 border-l border-slate-800 pl-4">
+                <div>Proporção: <span class="text-slate-200 font-mono font-semibold">16:7</span></div>
+                <div>Exportação: <span class="text-slate-200 font-mono font-semibold">1600 × 700 px</span></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col items-center justify-center space-y-6">
+
+        <div id="dropZone"
+            class="w-full border-2 border-dashed border-slate-700 hover:border-indigo-500/80 bg-slate-800/40 hover:bg-slate-800/70 rounded-2xl p-8 sm:p-12 transition-all cursor-pointer text-center group flex flex-col items-center justify-center min-h-[280px]">
+            <input type="file" id="fileInput" accept="image/*" class="hidden">
+            <div
+                class="w-16 h-16 rounded-full bg-slate-800 group-hover:bg-indigo-600/20 text-slate-400 group-hover:text-indigo-400 flex items-center justify-center transition-all mb-4 group-hover:scale-110 shadow-inner">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+            </div>
+            <h2 class="text-lg sm:text-xl font-semibold text-slate-200 group-hover:text-white">Selecione, arraste ou
+                cole uma imagem</h2>
+            <p class="text-sm text-slate-400 mt-1 max-w-sm"><kbd
+                    class="px-1.5 py-0.5 bg-slate-700 text-slate-200 rounded text-xs font-mono border border-slate-600">Ctrl+V</kbd>
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button id="selectFileBtn" type="button"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-all shadow-lg shadow-indigo-600/25">
+                    Escolher Arquivo
+                </button>
+                <button id="pasteZoneBtn" type="button"
+                    class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium text-sm transition-all border border-slate-600/60 flex items-center space-x-2">
+                    <i class="fa-solid fa-paste text-indigo-400"></i>
+                    <span>Colar da Área de Transferência</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="editorWorkspace" class="w-full flex flex-col space-y-4 hidden">
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center text-slate-300"><i
+                            class="fa-solid fa-hand-pointer mr-1.5 text-indigo-400"></i> Arraste para mover</span>
+                    <span class="inline-flex items-center text-slate-300"><i
+                            class="fa-solid fa-arrows-up-down-left-right mr-1.5 text-indigo-400"></i> Scroll ou barra
+                        para zoom</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="pasteHeaderBtn" title="Colar imagem da área de transferência"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/50">
+                        <i class="fa-solid fa-paste mr-1 text-indigo-400"></i> Colar
+                    </button>
+                    <button id="toggleGridBtn" title="Alternar grade guia"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/50">
+                        <i class="fa-solid fa-table-cells-large mr-1 text-indigo-400"></i> Grade
+                    </button>
+                    <button id="resetBtn" title="Resetar posição e zoom"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/50">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Redefinir
+                    </button>
+                    <button id="changeImgBtn" title="Trocar imagem"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/50">
+                        <i class="fa-solid fa-image mr-1"></i> Trocar
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="relative w-full rounded-2xl overflow-hidden border-2 border-indigo-500/50 shadow-2xl bg-black select-none group">
+                <div id="cropViewport"
+                    class="w-full aspect-16-7 relative overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+                    <img id="sourceImage"
+                        class="absolute transform-gpu origin-top-left max-w-none transition-transform duration-75 ease-out"
+                        alt="Preview para corte">
+
+                    <div id="gridGuide" class="absolute inset-0 pointer-events-none grid-overlay opacity-60"></div>
+
+                    <div
+                        class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-md border border-slate-800 text-[10px] font-mono text-slate-300 pointer-events-none flex items-center space-x-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>16:7 VISUALIZAÇÃO</span>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="bg-slate-800/80 border border-slate-700/60 backdrop-blur-md rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
+
+                <div class="flex flex-wrap items-center gap-4 w-full md:w-auto flex-1">
+
+                    <div
+                        class="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-slate-700/80 pb-3 md:pb-0 md:pr-4 w-full md:w-auto justify-between md:justify-start">
+                        <div class="flex flex-col">
+                            <span class="text-xs text-slate-300 font-semibold">Mover:</span>
+                            <span class="text-[10px] text-slate-500">Setas do teclado</span>
+                        </div>
+                        <div
+                            class="grid grid-cols-3 gap-1 w-20 h-20 p-1 bg-slate-900/90 rounded-xl border border-slate-700/80 items-center justify-center shadow-inner select-none">
+                            <div></div>
+                            <button id="moveUpBtn" type="button" title="Mover para Cima (Seta Para Cima)"
+                                class="w-full h-full rounded bg-slate-800 hover:bg-indigo-600 active:bg-indigo-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs">
+                                <i class="fa-solid fa-chevron-up"></i>
+                            </button>
+                            <div></div>
+                            <button id="moveLeftBtn" type="button" title="Mover para Esquerda (Seta Para Esquerda)"
+                                class="w-full h-full rounded bg-slate-800 hover:bg-indigo-600 active:bg-indigo-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button id="moveCenterBtn" type="button" title="Centralizar Imagem"
+                                class="w-full h-full rounded bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors text-[10px]">
+                                <i class="fa-solid fa-crosshairs"></i>
+                            </button>
+                            <button id="moveRightBtn" type="button" title="Mover para Direita (Seta Para Direita)"
+                                class="w-full h-full rounded bg-slate-800 hover:bg-indigo-600 active:bg-indigo-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            <div></div>
+                            <button id="moveDownBtn" type="button" title="Mover para Baixo (Seta Para Baixo)"
+                                class="w-full h-full rounded bg-slate-800 hover:bg-indigo-600 active:bg-indigo-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3 flex-1 min-w-[180px] w-full md:w-auto">
+                        <i class="fa-solid fa-magnifying-glass-minus text-slate-400 text-sm"></i>
+                        <input type="range" id="zoomRange" min="1" max="5" step="0.01" value="1"
+                            class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        <i class="fa-solid fa-magnifying-glass-plus text-slate-400 text-sm"></i>
+                        <span id="zoomLabel"
+                            class="text-xs font-mono bg-slate-900 px-2 py-1 rounded border border-slate-700 text-indigo-400 font-semibold min-w-[50px] text-center">1.0x</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
+                    <button id="openTabBtn"
+                        class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium text-sm transition-all flex items-center justify-center space-x-2 border border-slate-600/50 shadow-md active:scale-95">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-indigo-400"></i>
+                        <span>Abrir em Nova Aba</span>
+                    </button>
+
+                    <button id="copyBtn"
+                        class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-all flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30 active:scale-95">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Copiar Imagem</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <canvas id="exportCanvas" class="hidden"></canvas>
+
+    <div id="toast"
+        class="fixed bottom-6 right-6 translate-y-16 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 z-50 pointer-events-none">
+        <div id="toastIcon"
+            class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <div id="toastTitle" class="text-xs font-semibold">Notificação</div>
+            <div id="toastMessage" class="text-xs text-slate-400">Mensagem aqui</div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        <p>Proporção 16:7 • Processamento 100% local no seu navegador</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const editorWorkspace = document.getElementById('editorWorkspace');
+            const cropViewport = document.getElementById('cropViewport');
+            const sourceImage = document.getElementById('sourceImage');
+            const zoomRange = document.getElementById('zoomRange');
+            const zoomLabel = document.getElementById('zoomLabel');
+            const openTabBtn = document.getElementById('openTabBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const changeImgBtn = document.getElementById('changeImgBtn');
+            const toggleGridBtn = document.getElementById('toggleGridBtn');
+            const gridGuide = document.getElementById('gridGuide');
+            const exportCanvas = document.getElementById('exportCanvas');
+
+            const pasteZoneBtn = document.getElementById('pasteZoneBtn');
+            const pasteHeaderBtn = document.getElementById('pasteHeaderBtn');
+            const selectFileBtn = document.getElementById('selectFileBtn');
+
+            let imgX = 0;
+            let imgY = 0;
+            let currentScale = 1;
+            let minScale = 1;
+            let loadedImageRaw = null;
+            let isDragging = false;
+            let startPointerX = 0;
+            let startPointerY = 0;
+            let initialImgX = 0;
+            let initialImgY = 0;
+
+            const MOVE_STEP = 15;
+            let moveInterval = null;
+
+            const TARGET_WIDTH = 1600;
+            const TARGET_HEIGHT = 700;
+
+            dropZone.addEventListener('click', (e) => {
+                if (e.target.closest('#pasteZoneBtn')) return;
+                fileInput.click();
+            });
+
+            if (selectFileBtn) {
+                selectFileBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    fileInput.click();
+                });
+            }
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    loadImage(e.target.files[0]);
+                }
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-indigo-500', 'bg-slate-800/80');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-indigo-500', 'bg-slate-800/80');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                if (dt.files && dt.files[0]) {
+                    loadImage(dt.files[0]);
+                }
+            });
+
+            window.addEventListener('paste', (e) => {
+                const items = (e.clipboardData || window.clipboardData)?.items;
+                if (!items) return;
+
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf('image') !== -1) {
+                        const file = items[i].getAsFile();
+                        if (file) {
+                            loadImage(file);
+                            showToast('Imagem colada!', 'Imagem carregada com sucesso da área de transferência.');
+                            e.preventDefault();
+                            break;
+                        }
+                    }
+                }
+            });
+
+            async function handleClipboardPaste() {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.read) {
+                        const clipboardItems = await navigator.clipboard.read();
+                        for (const item of clipboardItems) {
+                            const imageType = item.types.find(type => type.startsWith('image/'));
+                            if (imageType) {
+                                const blob = await item.getType(imageType);
+                                loadImage(blob);
+                                showToast('Imagem colada!', 'Imagem da área de transferência carregada.');
+                                return;
+                            }
+                        }
+                        showToast('Nenhuma imagem', 'Nenhuma imagem foi encontrada na área de transferência.', 'error');
+                    } else {
+                        showToast('Dica', 'Pressione Ctrl+V ou Cmd+V no teclado para colar a imagem.', 'info');
+                    }
+                } catch (err) {
+                    console.warn('Clipboard API read error or permission denied:', err);
+                    showToast('Atalho de Teclado', 'Pressione Ctrl+V (ou Cmd+V) para colar a imagem diretamente.', 'info');
+                }
+            }
+
+            if (pasteZoneBtn) {
+                pasteZoneBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    handleClipboardPaste();
+                });
+            }
+
+            if (pasteHeaderBtn) {
+                pasteHeaderBtn.addEventListener('click', () => {
+                    handleClipboardPaste();
+                });
+            }
+
+            changeImgBtn.addEventListener('click', () => fileInput.click());
+
+            function loadImage(file) {
+                if (!file.type.startsWith('image/')) {
+                    showToast('Arquivo inválido', 'Por favor escolha um arquivo de imagem.', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        loadedImageRaw = img;
+                        sourceImage.src = img.src;
+                        dropZone.classList.add('hidden');
+                        editorWorkspace.classList.remove('hidden');
+
+                        requestAnimationFrame(() => {
+                            resetImagePosition();
+                        });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function resetImagePosition() {
+                if (!loadedImageRaw) return;
+
+                const vpRect = cropViewport.getBoundingClientRect();
+                const vpWidth = vpRect.width;
+                const vpHeight = vpRect.height;
+
+                const imgWidth = loadedImageRaw.naturalWidth;
+                const imgHeight = loadedImageRaw.naturalHeight;
+
+                const scaleX = vpWidth / imgWidth;
+                const scaleY = vpHeight / imgHeight;
+                minScale = Math.max(scaleX, scaleY);
+
+                currentScale = minScale;
+                zoomRange.min = minScale;
+                zoomRange.max = minScale * 4;
+                zoomRange.value = currentScale;
+
+                const renderedWidth = imgWidth * currentScale;
+                const renderedHeight = imgHeight * currentScale;
+
+                imgX = (vpWidth - renderedWidth) / 2;
+                imgY = (vpHeight - renderedHeight) / 2;
+
+                clampPosition();
+                updateImageTransform();
+                updateZoomLabel();
+            }
+
+            function clampPosition() {
+                if (!loadedImageRaw) return;
+
+                const vpRect = cropViewport.getBoundingClientRect();
+                const vpWidth = vpRect.width;
+                const vpHeight = vpRect.height;
+
+                const renderedWidth = loadedImageRaw.naturalWidth * currentScale;
+                const renderedHeight = loadedImageRaw.naturalHeight * currentScale;
+
+                const minX = vpWidth - renderedWidth;
+                const maxX = 0;
+                const minY = vpHeight - renderedHeight;
+                const maxY = 0;
+
+                if (renderedWidth >= vpWidth) {
+                    imgX = Math.min(Math.max(imgX, minX), maxX);
+                } else {
+                    imgX = (vpWidth - renderedWidth) / 2;
+                }
+
+                if (renderedHeight >= vpHeight) {
+                    imgY = Math.min(Math.max(imgY, minY), maxY);
+                } else {
+                    imgY = (vpHeight - renderedHeight) / 2;
+                }
+            }
+
+            function updateImageTransform() {
+                sourceImage.style.transform = `translate(${imgX}px, ${imgY}px) scale(${currentScale})`;
+            }
+
+            function updateZoomLabel() {
+                const relativeZoom = (currentScale / minScale).toFixed(1);
+                zoomLabel.textContent = `${relativeZoom}x`;
+            }
+
+            cropViewport.addEventListener('pointerdown', (e) => {
+                if (!loadedImageRaw) return;
+                isDragging = true;
+                startPointerX = e.clientX;
+                startPointerY = e.clientY;
+                initialImgX = imgX;
+                initialImgY = imgY;
+                cropViewport.setPointerCapture(e.pointerId);
+            });
+
+            cropViewport.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - startPointerX;
+                const deltaY = e.clientY - startPointerY;
+
+                imgX = initialImgX + deltaX;
+                imgY = initialImgY + deltaY;
+
+                clampPosition();
+                updateImageTransform();
+            });
+
+            const endDrag = (e) => {
+                if (isDragging) {
+                    isDragging = false;
+                    try {
+                        cropViewport.releasePointerCapture(e.pointerId);
+                    } catch (err) { }
+                }
+            };
+
+            cropViewport.addEventListener('pointerup', endDrag);
+            cropViewport.addEventListener('pointercancel', endDrag);
+
+            zoomRange.addEventListener('input', (e) => {
+                const newScale = parseFloat(e.target.value);
+                zoomToScale(newScale);
+            });
+
+            cropViewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (!loadedImageRaw) return;
+
+                const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+                let newScale = currentScale * zoomFactor;
+                newScale = Math.min(Math.max(newScale, minScale), minScale * 4);
+
+                zoomToScale(newScale, e.clientX, e.clientY);
+                zoomRange.value = currentScale;
+            }, { passive: false });
+
+            function zoomToScale(targetScale, focalX = null, focalY = null) {
+                if (!loadedImageRaw) return;
+
+                const vpRect = cropViewport.getBoundingClientRect();
+
+                let focalXVP = focalX !== null ? focalX - vpRect.left : vpRect.width / 2;
+                let focalYVP = focalY !== null ? focalY - vpRect.top : vpRect.height / 2;
+
+                const prevScale = currentScale;
+                currentScale = targetScale;
+
+                const scaleRatio = currentScale / prevScale;
+                imgX = focalXVP - (focalXVP - imgX) * scaleRatio;
+                imgY = focalYVP - (focalYVP - imgY) * scaleRatio;
+
+                clampPosition();
+                updateImageTransform();
+                updateZoomLabel();
+            }
+
+            function nudgeImage(deltaX, deltaY) {
+                if (!loadedImageRaw) return;
+                imgX += deltaX;
+                imgY += deltaY;
+                clampPosition();
+                updateImageTransform();
+            }
+
+            function startMoving(deltaX, deltaY) {
+                nudgeImage(deltaX, deltaY);
+                clearInterval(moveInterval);
+                moveInterval = setInterval(() => {
+                    nudgeImage(deltaX, deltaY);
+                }, 50);
+            }
+
+            function stopMoving() {
+                if (moveInterval) {
+                    clearInterval(moveInterval);
+                    moveInterval = null;
+                }
+            }
+
+            function bindMoveButton(buttonId, deltaX, deltaY) {
+                const button = document.getElementById(buttonId);
+                if (!button) return;
+
+                button.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    startMoving(deltaX, deltaY);
+                });
+                button.addEventListener('mouseup', stopMoving);
+                button.addEventListener('mouseleave', stopMoving);
+
+                button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    startMoving(deltaX, deltaY);
+                }, { passive: false });
+                button.addEventListener('touchend', stopMoving);
+                button.addEventListener('touchcancel', stopMoving);
+            }
+
+            bindMoveButton('moveUpBtn', 0, -MOVE_STEP);
+            bindMoveButton('moveDownBtn', 0, MOVE_STEP);
+            bindMoveButton('moveLeftBtn', -MOVE_STEP, 0);
+            bindMoveButton('moveRightBtn', MOVE_STEP, 0);
+
+            const moveCenterBtn = document.getElementById('moveCenterBtn');
+            if (moveCenterBtn) {
+                moveCenterBtn.addEventListener('click', () => {
+                    if (!loadedImageRaw) return;
+                    const vpRect = cropViewport.getBoundingClientRect();
+                    const renderedWidth = loadedImageRaw.naturalWidth * currentScale;
+                    const renderedHeight = loadedImageRaw.naturalHeight * currentScale;
+                    imgX = (vpRect.width - renderedWidth) / 2;
+                    imgY = (vpRect.height - renderedHeight) / 2;
+                    clampPosition();
+                    updateImageTransform();
+                    showToast('Centralizado', 'Imagem centralizada no enquadramento.');
+                });
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if (!loadedImageRaw || editorWorkspace.classList.contains('hidden')) return;
+                if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+                const step = e.shiftKey ? MOVE_STEP * 3 : MOVE_STEP;
+
+                switch (e.key) {
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        nudgeImage(0, -step);
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        nudgeImage(0, step);
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        nudgeImage(-step, 0);
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        nudgeImage(step, 0);
+                        break;
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                resetImagePosition();
+                showToast('Redefinido', 'Imagem ajustada ao enquadramento inicial.');
+            });
+
+            toggleGridBtn.addEventListener('click', () => {
+                gridGuide.classList.toggle('hidden');
+            });
+
+            function renderHighResCanvas() {
+                if (!loadedImageRaw) return null;
+
+                const vpRect = cropViewport.getBoundingClientRect();
+                exportCanvas.width = TARGET_WIDTH;
+                exportCanvas.height = TARGET_HEIGHT;
+
+                const ctx = exportCanvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                const ratio = TARGET_WIDTH / vpRect.width;
+
+                ctx.clearRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+
+                const renderX = imgX * ratio;
+                const renderY = imgY * ratio;
+                const renderW = loadedImageRaw.naturalWidth * currentScale * ratio;
+                const renderH = loadedImageRaw.naturalHeight * currentScale * ratio;
+
+                ctx.drawImage(loadedImageRaw, renderX, renderY, renderW, renderH);
+
+                return exportCanvas;
+            }
+
+            openTabBtn.addEventListener('click', () => {
+                const cvs = renderHighResCanvas();
+                if (!cvs) return;
+
+                cvs.toBlob((blob) => {
+                    if (!blob) {
+                        showToast('Erro', 'Não foi possível gerar a imagem.', 'error');
+                        return;
+                    }
+                    const blobUrl = URL.createObjectURL(blob);
+                    const newTab = window.open(blobUrl, '_blank');
+
+                    if (!newTab) {
+                        showToast('Bloqueado', 'Permita pop-ups para abrir a imagem em nova aba.', 'error');
+                    } else {
+                        showToast('Sucesso', 'Imagem aberta em nova aba!');
+                    }
+                }, 'image/png');
+            });
+
+            copyBtn.addEventListener('click', async () => {
+                const cvs = renderHighResCanvas();
+                if (!cvs) return;
+
+                try {
+                    cvs.toBlob(async (blob) => {
+                        if (!blob) {
+                            showToast('Erro', 'Não foi possível gerar a imagem para cópia.', 'error');
+                            return;
+                        }
+
+                        try {
+                            const item = new ClipboardItem({ 'image/png': blob });
+                            await navigator.clipboard.write([item]);
+                            showToast('Copiado!', 'A imagem em 16:7 está na sua área de transferência.');
+                        } catch (err) {
+                            console.error('Clipboard write failed:', err);
+
+                            // Fallback instruction or download if direct write is blocked
+                            showToast('Atenção', 'A cópia direta de imagens não é suportada neste navegador.', 'error');
+                        }
+                    }, 'image/png');
+                } catch (err) {
+                    showToast('Erro', 'Erro ao acessar a área de transferência.', 'error');
+                }
+            });
+
+            let toastTimeout;
+            function showToast(title, message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const toastTitle = document.getElementById('toastTitle');
+                const toastMessage = document.getElementById('toastMessage');
+                const toastIcon = document.getElementById('toastIcon');
+
+                toastTitle.textContent = title;
+                toastMessage.textContent = message;
+
+                if (type === 'error') {
+                    toastIcon.className = 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center';
+                    toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                } else {
+                    toastIcon.className = 'w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center';
+                    toastIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                }
+
+                toast.classList.remove('translate-y-16', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-16', 'opacity-0');
+                }, 3500);
+            }
+
+            window.addEventListener('resize', () => {
+                if (loadedImageRaw && !editorWorkspace.classList.contains('hidden')) {
+                    resetImagePosition();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
