@@ -20,6 +20,7 @@
         }
 
         input[type="number"] {
+            appearance: textfield;
             -moz-appearance: textfield;
         }
     </style>
@@ -110,18 +111,18 @@
             const distanciaInput = document.getElementById('distancia');
             const valorGasolinaInput = document.getElementById('valorGasolina');
             const tipoTrajetoSelect = document.getElementById('tipoTrajeto');
-            const tempoViagemInput = document.getElementById('tempoViagem'); // Novo campo de tempo
+            const tempoViagemInput = document.getElementById('tempoViagem');
 
             const distancia = parseFloat(distanciaInput.value);
             const valorGasolina = parseFloat(valorGasolinaInput.value);
             const tipoTrajeto = tipoTrajetoSelect.value;
-            const tempoViagem = parseFloat(tempoViagemInput.value); // Valor do tempo de viagem
+            const tempoViagem = parseFloat(tempoViagemInput.value);
 
             if (isNaN(distancia) || isNaN(valorGasolina) || distancia <= 0 || valorGasolina <= 0) {
                 document.getElementById('litros').textContent = 'Inválido';
                 document.getElementById('custo').textContent = 'Inválido';
                 document.getElementById('tanquesNecessarios').textContent = 'Inválido';
-                document.getElementById('velocidadeMedia').textContent = 'Inválido'; // Reseta a velocidade média também
+                document.getElementById('velocidadeMedia').textContent = 'Inválido';
                 document.getElementById('progressBar').style.width = '0%';
                 document.getElementById('progressPercentage').textContent = '0%';
                 alert("Por favor, insira valores positivos e válidos para distância e valor da gasolina.");
@@ -152,7 +153,7 @@
             if (!isNaN(tempoViagem) && tempoViagem > 0) {
                 velocidadeMedia = distancia / tempoViagem;
             } else {
-                document.getElementById('velocidadeMedia').textContent = 'N/A'; // Se o tempo não for válido
+                document.getElementById('velocidadeMedia').textContent = 'N/A';
             }
 
             document.getElementById('litros').textContent = litrosNecessarios.toFixed(2).replace('.', ',');
