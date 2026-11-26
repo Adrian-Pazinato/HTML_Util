@@ -16,11 +16,11 @@
             --border-slate-800: #ffe1a8;
             --border-slate-700: #ffe1a8;
             --border-slate-600: #ffe1a8;
-            --text-slate-100: #f1f5f9;
-            --text-slate-200: #e2e8f0;
-            --text-slate-300: #cbd5e1;
-            --text-slate-400: #94a3b8;
-            --text-slate-500: #64748b;
+            --text-slate-100: #ffffff;
+            --text-slate-200: #ffffff;
+            --text-slate-300: #ffffff;
+            --text-slate-400: #ffffff;
+            --text-slate-500: #ffffff;
             --indigo-600: #ffe1a8;
             --indigo-500: #e26d5c;
             --indigo-400: #e26d5c;
@@ -63,11 +63,9 @@
             display: none !important;
         }
 
-        /* Cabeçalho */
         .site-header {
             border-bottom: 1px solid var(--border-slate-800);
-            background-color: rgba(2, 6, 23, 0.85);
-            backdrop-filter: blur(12px);
+            background-color: var(--emerald-500);
             position: sticky;
             top: 0;
             z-index: 50;
@@ -151,7 +149,6 @@
             font-weight: 600;
         }
 
-        /* Conteúdo principal */
         .main-content {
             flex: 1;
             max-width: 1024px;
@@ -165,7 +162,6 @@
             gap: 24px;
         }
 
-        /* Zona de envio / arrastar */
         .drop-zone {
             width: 100%;
             border: 2px dashed var(--border-slate-700);
@@ -361,7 +357,6 @@
             color: var(--indigo-400);
         }
 
-        /* Área do editor */
         .editor-workspace {
             width: 100%;
             display: flex;
@@ -480,7 +475,6 @@
             }
         }
 
-        /* Painel inferior de controles */
         .controls-panel {
             background-color: rgba(30, 41, 59, 0.8);
             border: 1px solid rgba(51, 65, 85, 0.6);
@@ -600,7 +594,6 @@
             color: #ffffff;
         }
 
-        /* Controle de zoom */
         .zoom-control {
             display: flex;
             align-items: center;
@@ -679,7 +672,6 @@
             }
         }
 
-        /* Toast de notificação */
         .toast {
             position: fixed;
             bottom: 24px;
@@ -735,7 +727,6 @@
             color: var(--text-slate-400);
         }
 
-        /* Rodapé */
         .site-footer {
             border-top: 1px solid rgba(30, 41, 59, 0.8);
             padding: 16px;
