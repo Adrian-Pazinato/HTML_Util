@@ -5,31 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checklist de máquinas</title>
 <style>
-:root{--bg:#eef2f5;--card:#fff;--tx:#17232e;--mu:#526272;--ln:#cbd5de;--ac:#0b62a8;--ok:#1c7c4c;--okbg:#e7f4ec;--code:#e9eef3;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#10171e;--card:#19232d;--tx:#e8eef3;--mu:#9fb0bf;--ln:#32414f;--ac:#6bb8f2;--ok:#62cf94;--okbg:#17302a;--code:#0f1820;color-scheme:dark}}
+:root{--tx:#06304f;--ac:#0567a8;--ok:#1f8a2e;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:28px 16px 48px}
-h1{margin:0 0 16px;font-size:1.7rem}
+html{min-height:100%;background:linear-gradient(#1b8fe0,#7fd0fb 45%,#e6fbff 75%,#bdf08a) fixed}
+body{margin:0;color:var(--tx);font:16px/1.55 Frutiger,"Segoe UI","Myriad Pro",system-ui,sans-serif}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body::before{inset:0;background:
+radial-gradient(circle 70px at 8% 18%,#fff0 55%,#fff9 98%,#fff0),
+radial-gradient(circle 14px at 6% 15%,#fff 20%,#fff0),
+radial-gradient(circle 45px at 92% 32%,#fff0 55%,#fffc 97%,#fff0),
+radial-gradient(circle 100px at 88% 72%,#fff0 60%,#fff9 98%,#fff0),
+radial-gradient(circle 28px at 12% 66%,#fff0 45%,#fffc 96%,#fff0)}
+body::after{left:-20%;right:-20%;bottom:-130px;height:260px;border-radius:50% 50% 0 0;background:linear-gradient(#a9e84a,#3c9a1e)}
+main{max-width:720px;margin:auto;padding:28px 16px 140px}
+h1{margin:0 0 16px;font-size:2rem;font-weight:600;color:#fff;text-shadow:0 2px 6px #00457a}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
-select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:7px 12px}
-select{flex:1;min-width:180px}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.prog{margin:18px 0}
-progress{width:100%;height:10px;accent-color:var(--ok)}
+select,button,#nome{font:inherit;color:var(--tx);border:1px solid #2b83bd;border-radius:999px;padding:7px 16px;box-shadow:inset 0 1px 0 #fff,0 3px 8px #00457a40}
+select,#nome{flex:1;min-width:180px;background:#ffffffe6}
+button{cursor:pointer;font-weight:600;background:linear-gradient(#fff,#d8f2ff 48%,#a5dcfa 52%,#d4f6ff)}
+button:hover{filter:brightness(1.07) saturate(1.3)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ff9d00;outline-offset:2px}
+.prog,li{background:linear-gradient(#ffffffeb,#ffffffb3);border:1px solid #fff;box-shadow:0 8px 22px #00457a38,inset 0 1px 0 #fff;backdrop-filter:blur(10px)}
+.prog{margin:18px 0;padding:10px 16px 14px;border-radius:16px;font-weight:600}
+progress{appearance:none;width:100%;height:18px;border:1px solid #5b96b8;border-radius:99px;overflow:hidden;background:#dcecf5}
+progress::-webkit-progress-bar{background:#dcecf5}
+progress::-webkit-progress-value{background:linear-gradient(#d4ffb0,#6fd13a 48%,#3fae14 52%,#8ee457);border-radius:99px}
+progress::-moz-progress-bar{background:linear-gradient(#d4ffb0,#6fd13a 48%,#3fae14 52%,#8ee457)}
 ul{list-style:none;margin:0;padding:0}
-li{background:var(--card);border:1px solid var(--ln);border-radius:8px;margin-bottom:10px}
-li.done{background:var(--okbg);border-color:var(--ok)}
+li{border-radius:16px;margin-bottom:12px}
+li.done{background:linear-gradient(#f2ffe8,#c9f3ae);border-color:#7ccf55}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.row input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.row input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
 .row label{flex:1;font-weight:600;cursor:pointer}
-.det{padding:0 16px 14px 48px;border-top:1px solid var(--ln)}
-code{background:var(--code);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;overflow-wrap:anywhere}
+.det{padding:0 16px 14px 48px;border-top:1px solid #7bb9dd80}
+code{background:#eaf7ff;border:1px solid #a8d4ee;padding:2px 6px;border-radius:8px;font-family:Consolas,monospace;overflow-wrap:anywhere}
 .cmd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .cmd code{flex:1;padding:8px 10px}
 .cmd button{color:var(--ac)}
 ol{padding-left:20px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -42,10 +57,10 @@ ol{padding-left:20px}
 <button id="apagar">Excluir máquina</button>
 </div>
 <form id="form" class="bar" hidden style="margin-top:8px">
-<input id="nome" placeholder="Nome da máquina ou usuário" required style="flex:1;font:inherit;padding:7px 10px;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+<input id="nome" placeholder="Nome da máquina ou usuário" required>
 <button>Criar</button>
 </form>
-<div class="prog"><div id="txt" aria-live="polite"></div><progress id="pg" max="6" value="0"></progress></div>
+<div class="prog"><div id="txt" aria-live="polite"></div><progress id="pg" max="7" value="0"></progress></div>
 <ul id="lista"></ul>
 </main>
 <script>
@@ -60,7 +75,14 @@ const itens=[
 ['upd','Atualizar o Windows',`<p>Verifique as atualizações mais recentes no Windows Update.</p><p>Se estiver bloqueado, pode ser o software <b>Wub</b>, na pasta Documentos. Abra e desabilite o bloqueio.</p>`],
 ['usb','Aplicar o Ratool (bloqueio USB)',`<p>O Ratool deve ficar na pasta Documentos do usuário.</p><ol><li>Abra o software.</li><li>Vá em <b>Definições &gt; Negar acesso a todas as unidades</b>.</li><li>Vá em <b>Ferramentas &gt; Mudar password</b> e defina:${cmd('posto*2222')}</li></ol>`],
 ['down','Verificar a pasta Downloads',`<p>Procure instaladores estranhos. Às vezes o usuário está tentando instalar algo que não devia.</p>`],
-['soft','Verificar softwares instalados',`<ol><li>Instale o HiBit Uninstaller:${cmd('winget install HiBitSoftware.HiBitUninstaller')}</li><li>Procure softwares indesejados ou sem sentido para o uso na empresa.</li><li>Pergunte ao usuário se o software é necessário.</li><li>Desinstale o que não for.</li></ol>`]
+['soft','Verificar softwares instalados',`<ol><li>Instale o HiBit Uninstaller:${cmd('winget install HiBitSoftware.HiBitUninstaller')}</li><li>Procure softwares indesejados ou sem sentido para o uso na empresa.</li><li>Pergunte ao usuário se o software é necessário.</li><li>Desinstale o que não for.</li></ol>`],
+['wsc','Rodar o WinScript',`<ol>
+<li>Instale pelo CMD ou PowerShell:${cmd('winget install flick9000.WinScript')}</li>
+<li>Em <b>Telemetria</b>, selecione as duas opções principais.</li>
+<li>Em <b>Gerenciar Atualizações do Windows</b>, escolha <b>Configuração Padrão</b>.</li>
+<li>Em <b>Configurar Windows Update</b>, marque <b>Desativar Otimização de Entrega</b>.</li>
+<li>Na lateral, vá em <b>Rodar Script</b>, clique em <b>Rodar</b> e <b>não</b> crie ponto de restauração.</li>
+<li>Se possível, reinicie o Windows.</li></ol>`]
 ];
 const K='checklist-maquinas';
 let st={atual:0,m:[{n:'Máquina 1',f:{}}]};
