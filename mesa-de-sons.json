@@ -1,0 +1,28 @@
+{
+  "app": "mesa-de-sons",
+  "versao": 1,
+  "volumeGeral": 0.25,
+  "sons": [
+    {
+      "arquivo": "backbreak_ex01.wav",
+      "nome": "backbreak_ex01",
+      "loop": false,
+      "volume": 1,
+      "matiz": 11
+    },
+    {
+      "arquivo": "backbreak01.wav",
+      "nome": "backbreak01",
+      "loop": false,
+      "volume": 1,
+      "matiz": 349
+    },
+    {
+      "arquivo": "backbreak02.wav",
+      "nome": "backbreak02",
+      "loop": false,
+      "volume": 1,
+      "matiz": 343
+    }
+  ]
+}

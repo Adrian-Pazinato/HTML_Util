@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mesa de Sons – Slasher</title>
+<meta name="claude:search" content="Soundboard para mestres de RPG de mesa. Você adiciona seus próprios arquivos de áudio, cada um vira um botão com atalho de teclado, loop e volume. Visual escuro de terror, parecido com um pad de efeitos sonoros.">
+<style>
+:root{--bg:#f4f1ee;--card:#fff;--tx:#1b1416;--mut:#6d6165;--bd:#d9d0d3;--red:#b3122b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110c0e;--card:#1d1417;--tx:#f1e8ea;--mut:#9a8a8f;--bd:#33252a;--red:#e0243f}}
+:root[data-theme="dark"]{--bg:#110c0e;--card:#1d1417;--tx:#f1e8ea;--mut:#9a8a8f;--bd:#33252a;--red:#e0243f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+h1{font-size:20px;margin:0 auto 0 0;letter-spacing:.5px}
+button,label.btn{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.stop{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.on{outline:2px solid var(--red)}
+input[type=range]{accent-color:var(--red);vertical-align:middle}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pad{position:relative;border-radius:14px;border:1px solid var(--bd);background:var(--card);overflow:hidden}
+.pad>.play{display:block;width:100%;min-height:96px;border:0;border-radius:0;padding:14px 10px;text-align:left;font-weight:600;font-size:16px;background:linear-gradient(160deg,hsl(var(--h) 60% 32%),hsl(var(--h) 55% 18%));color:#fff}
+.pad.playing>.play{box-shadow:inset 0 0 0 3px #fff;animation:p 1s infinite alternate}
+@keyframes p{to{filter:brightness(1.35)}}
+.key{position:absolute;top:6px;right:8px;font-size:12px;opacity:.8;background:rgba(0,0,0,.4);border-radius:6px;padding:1px 6px;color:#fff}
+.tools{display:none;padding:8px;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.edit .tools{display:flex}
+.tools button{padding:4px 8px;font-size:12px}
+.banner{background:var(--card);border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.banner[hidden]{display:none}.banner textarea{width:100%;height:150px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px monospace}
+.pad.over{outline:3px dashed var(--red)}.grip{cursor:grab;padding:2px 6px;border:1px solid var(--bd);border-radius:6px;font-size:12px;user-select:none}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.hint{color:var(--mut);font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>🔪 Mesa de Sons</h1>
+<label class="btn">＋ Adicionar sons<input id="file" type="file" accept="audio/*" multiple hidden></label>
+<label>Volume <input id="master" type="range" min="0" max="1" step=".05" value=".9"></label>
+<button id="editBtn">Editar</button>
+<button id="expBtn">⬇ Exportar config</button>
+<label class="btn">⬆ Importar config<input id="impJson" type="file" accept=".json,application/json" hidden></label>
+<button class="stop" id="stopAll">■ Parar tudo (Espaço)</button>
+</header>
+<div id="banner" class="banner" hidden><span id="bmsg"></span><label class="btn" id="folderLbl">📁 Escolher pasta dos sons<input id="folder" type="file" webkitdirectory multiple hidden></label><button id="bclose">Fechar</button></div>
+<main id="grid"></main>
+<p class="hint">Atalhos: cada botão tem uma tecla (1–9, depois Q, W, E…). Espaço para parar tudo com fade. Seus sons ficam salvos neste navegador. Para levar a mesa a outro computador: Exportar config, guarde o .json e, lá, use Importar config e aponte a pasta com os áudios (eles são reencontrados pelo nome do arquivo).</p>
+<script>
+const KEYS="1234567890qwertyuiopasdfghjklzxcvbnm";
+let sounds=[],audios={},edit=false,master=.9,db=null;
+const grid=document.getElementById("grid");
+
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("slasher",1);r.onupgradeneeded=()=>r.result.createObjectStore("s",{keyPath:"id"});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
+function dbAll(){return new Promise(res=>{if(!db)return res([]);try{const q=db.transaction("s").objectStore("s").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}})}
+function dbPut(s){try{db&&db.transaction("s","readwrite").objectStore("s").put(s)}catch(e){}}
+function dbDel(id){try{db&&db.transaction("s","readwrite").objectStore("s").delete(id)}catch(e){}}
+
+function audioFor(s){
+  if(!audios[s.id]){const a=new Audio(URL.createObjectURL(s.blob));a.onended=render;audios[s.id]=a}
+  const a=audios[s.id];a.loop=s.loop;a.volume=s.vol*master;return a;
+}
+function toggle(s){
+  const a=audioFor(s);
+  if(!a.paused&&s.loop){fade(a);}else{a.volume=s.vol*master;a.currentTime=0;a.play().catch(()=>{})}
+  render();
+}
+function fade(a){
+  const v=a.volume;let i=10;
+  const t=setInterval(()=>{i--;a.volume=Math.max(0,v*i/10);if(i<=0){clearInterval(t);a.pause();a.currentTime=0;a.volume=v;render()}},40);
+}
+function stopAll(){Object.values(audios).forEach(a=>{if(!a.paused)fade(a)})}
+
+let dragId=null;
+function saveOrder(){sounds.forEach((s,i)=>{s.ord=i;dbPut(s)})}
+function moveTo(id,to){const from=sounds.findIndex(x=>x.id===id);if(from<0||to<0||to>=sounds.length||from===to)return;const [m]=sounds.splice(from,1);sounds.splice(to,0,m);saveOrder();render()}
+function render(){
+  grid.className=edit?"edit":"";
+  if(!sounds.length){grid.innerHTML='<div class="empty">Nenhum som ainda. Clique em “Adicionar sons” e escolha seus arquivos de áudio.</div>';return}
+  grid.innerHTML="";
+  sounds.forEach((s,i)=>{
+    const a=audios[s.id],playing=a&&!a.paused;
+    const d=document.createElement("div");
+    d.className="pad"+(playing?" playing":"");
+    d.style.setProperty("--h",s.hue);
+    const b=document.createElement("button");
+    b.className="play";b.textContent=(s.loop?"🔁 ":"")+s.name;
+    b.onclick=()=>toggle(s);
+    const k=document.createElement("span");k.className="key";k.textContent=(KEYS[i]||"").toUpperCase();
+    const t=document.createElement("div");t.className="tools";
+    const ren=document.createElement("button");ren.textContent="Renomear";
+    ren.onclick=()=>{const n=window.prompt?null:null;const v=inlineName(s);};
+    const lp=document.createElement("button");lp.textContent=s.loop?"Loop: sim":"Loop: não";
+    lp.onclick=()=>{s.loop=!s.loop;if(audios[s.id])audios[s.id].loop=s.loop;dbPut(s);render()};
+    const vol=document.createElement("input");vol.type="range";vol.min=0;vol.max=1;vol.step=.05;vol.value=s.vol;
+    vol.oninput=()=>{s.vol=+vol.value;if(audios[s.id])audios[s.id].volume=s.vol*master;dbPut(s)};
+    const del=document.createElement("button");del.textContent="Excluir";
+    del.onclick=()=>{if(audios[s.id]){audios[s.id].pause();delete audios[s.id]}sounds=sounds.filter(x=>x!==s);dbDel(s.id);render()};
+    const hue=document.createElement("input");hue.type="range";hue.min=0;hue.max=359;hue.step=1;hue.value=s.hue;hue.title="Cor";
+    hue.oninput=()=>{s.hue=+hue.value;d.style.setProperty("--h",s.hue);dbPut(s)};
+    const grip=document.createElement("span");grip.className="grip";grip.textContent="⠿ Arrastar";grip.draggable=true;
+    grip.ondragstart=e=>{dragId=s.id;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",s.id);try{e.dataTransfer.setDragImage(d,20,20)}catch(_){}};
+    grip.ondragend=()=>{dragId=null;render()};
+    d.ondragover=e=>{if(dragId){e.preventDefault();d.classList.add("over")}};
+    d.ondragleave=()=>d.classList.remove("over");
+    d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const id=dragId;dragId=null;moveTo(id,i)};
+    const lf=document.createElement("button");lf.textContent="◀";lf.title="Mover para antes";lf.onclick=()=>moveTo(s.id,i-1);
+    const rt=document.createElement("button");rt.textContent="▶";rt.title="Mover para depois";rt.onclick=()=>moveTo(s.id,i+1);
+    t.append(ren,lp,del,vol,hue,grip,lf,rt);
+    d.append(b,k,t);grid.append(d);
+  });
+}
+function inlineName(s){
+  const n=prompt2(s.name);
+}
+function prompt2(cur){
+  // prompt() não funciona em páginas publicadas: edição por campo
+  const card=[...grid.children].find(c=>c.querySelector(".play")&&c.querySelector(".play").textContent.endsWith(cur));
+  if(!card)return;
+  const inp=document.createElement("input");inp.value=cur;inp.style.cssText="width:100%;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)";
+  const btn=card.querySelector(".play");btn.replaceWith(inp);inp.focus();inp.select();
+  const s=sounds.find(x=>x.name===cur);
+  const done=()=>{if(s&&inp.value.trim()){s.name=inp.value.trim();dbPut(s)}render()};
+  inp.onblur=done;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();e.stopPropagation()};
+}
+
+document.getElementById("file").onchange=e=>{
+  [...e.target.files].forEach(f=>{
+    const s={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),file:f.name,name:f.name.replace(/\.[^.]+$/,""),blob:f,loop:false,vol:1,hue:Math.floor(Math.random()*40)+(Math.random()<.7?340:0)};
+    s.hue=s.hue%360;sounds.push(s);dbPut(s);
+  });
+  e.target.value="";saveOrder();render();
+};
+document.getElementById("master").oninput=e=>{master=+e.target.value;Object.entries(audios).forEach(([id,a])=>{const s=sounds.find(x=>x.id===id);if(s)a.volume=s.vol*master})};
+document.getElementById("editBtn").onclick=e=>{edit=!edit;e.target.classList.toggle("on",edit);e.target.textContent=edit?"Concluir":"Editar";render()};
+document.getElementById("stopAll").onclick=stopAll;
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;
+  if(e.code==="Space"){e.preventDefault();stopAll();return}
+  const i=KEYS.indexOf(e.key.toLowerCase());
+  if(i>=0&&sounds[i]&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggle(sounds[i]);
+});
+let pending=null;
+const banner=document.getElementById("banner"),bmsg=document.getElementById("bmsg"),folderLbl=document.getElementById("folderLbl");
+function say(msg,showFolder){const t=banner.querySelector("textarea");if(t)t.remove();bmsg.textContent=msg;folderLbl.style.display=showFolder?"":"none";banner.hidden=false}
+document.getElementById("bclose").onclick=()=>{banner.hidden=true;const t=banner.querySelector("textarea");if(t)t.remove()};
+document.getElementById("expBtn").onclick=async()=>{
+  const data={app:"mesa-de-sons",versao:1,volumeGeral:master,sons:sounds.map(s=>({arquivo:s.file||(s.blob&&s.blob.name)||s.name,nome:s.name,loop:s.loop,volume:s.vol,matiz:s.hue}))};
+  const text=JSON.stringify(data,null,2);
+  let dl=null;try{dl=window.claude&&await window.claude.use("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:"mesa-de-sons.json",data:text});say("Configuração exportada. Guarde o arquivo junto da pasta dos sons.",false);return}catch(e){if(e&&e.code==="declined")return}}
+  say("Não consegui baixar o arquivo. Copie o texto abaixo e salve como mesa-de-sons.json:",false);
+  const ta=document.createElement("textarea");ta.value=text;ta.readOnly=true;ta.onfocus=()=>ta.select();banner.append(ta);
+};
+document.getElementById("impJson").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=="mesa-de-sons"||!Array.isArray(d.sons))throw 0;
+    pending=d;
+    say("Configuração lida ("+d.sons.length+" sons). Agora escolha a pasta com os áudios. Isso substitui os sons atuais da mesa.",true);
+  }catch(err){pending=null;say("Esse arquivo não parece ser uma configuração exportada por esta mesa.",false)}
+};
+document.getElementById("folder").onchange=e=>{
+  const files=[...e.target.files];e.target.value="";
+  if(!pending||!files.length)return;
+  const map=new Map();
+  files.forEach(f=>{const k=f.name.toLowerCase();if(!map.has(k))map.set(k,f)});
+  const found=[],missing=[];
+  pending.sons.forEach(x=>{const f=map.get(String(x.arquivo).toLowerCase());if(f)found.push({x,f});else missing.push(x.arquivo)});
+  Object.values(audios).forEach(a=>a.pause());audios={};
+  sounds.forEach(s=>dbDel(s.id));
+  const base=Date.now();
+  sounds=found.map(({x,f},i)=>{
+    const s={id:(base+i)+"-i",file:f.name,name:String(x.nome||f.name),blob:f,loop:!!x.loop,vol:x.volume==null?1:Math.min(1,Math.max(0,+x.volume)),hue:(+x.matiz||0)%360,ord:i};
+    dbPut(s);return s;
+  });
+  if(typeof pending.volumeGeral==="number"){master=pending.volumeGeral;document.getElementById("master").value=master}
+  say("Importado: "+found.length+" de "+pending.sons.length+" sons."+(missing.length?" Não encontrados na pasta: "+missing.join(", ")+".":""),false);
+  pending=null;render();
+};
+openDB().then(dbAll).then(r=>{sounds=r.sort((a,b)=>(a.ord??1e9)-(b.ord??1e9)||(a.id<b.id?-1:1));render()});
+</script>
+</body>
+</html>
