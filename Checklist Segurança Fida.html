@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de máquinas</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--tx:#17232e;--mu:#526272;--ln:#cbd5de;--ac:#0b62a8;--ok:#1c7c4c;--okbg:#e7f4ec;--code:#e9eef3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--card:#19232d;--tx:#e8eef3;--mu:#9fb0bf;--ln:#32414f;--ac:#6bb8f2;--ok:#62cf94;--okbg:#17302a;--code:#0f1820;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 16px 48px}
+h1{margin:0 0 16px;font-size:1.7rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:7px 12px}
+select{flex:1;min-width:180px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.prog{margin:18px 0}
+progress{width:100%;height:10px;accent-color:var(--ok)}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--card);border:1px solid var(--ln);border-radius:8px;margin-bottom:10px}
+li.done{background:var(--okbg);border-color:var(--ok)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.row input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.row label{flex:1;font-weight:600;cursor:pointer}
+.det{padding:0 16px 14px 48px;border-top:1px solid var(--ln)}
+code{background:var(--code);padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;overflow-wrap:anywhere}
+.cmd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cmd code{flex:1;padding:8px 10px}
+.cmd button{color:var(--ac)}
+ol{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Checklist de máquinas</h1>
+<div class="bar">
+<select id="sel" aria-label="Máquina atual"></select>
+<button id="novo">Nova máquina</button>
+<button id="limpar">Desmarcar tudo</button>
+<button id="apagar">Excluir máquina</button>
+</div>
+<form id="form" class="bar" hidden style="margin-top:8px">
+<input id="nome" placeholder="Nome da máquina ou usuário" required style="flex:1;font:inherit;padding:7px 10px;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:6px">
+<button>Criar</button>
+</form>
+<div class="prog"><div id="txt" aria-live="polite"></div><progress id="pg" max="6" value="0"></progress></div>
+<ul id="lista"></ul>
+</main>
+<script>
+const cmd=c=>`<div class="cmd"><code>${c}</code><button type="button" data-copy="${c}">Copiar</button></div>`;
+const itens=[
+['hop','Instalar o HopToDesk',`<ol>
+<li>Instale pelo CMD ou PowerShell:${cmd('winget install HopToDesk.HopToDesk')}</li>
+<li>Copie o ID e cole na planilha “1. Anydesk”.</li>
+<li>Adicione o dispositivo ao painel pela ferramenta de adicionar dispositivo, ou aplique o ID de convite em <b>Configurações &gt; Painel &gt; Convite</b>:${cmd('aglZEzR3Jk2KSVnJ')}</li>
+<li>Acesse o dashboard no navegador, nomeie o dispositivo corretamente e aplique o grupo correto.</li></ol>`],
+['mrt','Rodar o MRT',`<ol><li>Pressione <b>Windows + R</b>.</li><li>Digite o comando abaixo e confirme:${cmd('mrt')}</li><li>Faça a <b>verificação rápida</b>.</li></ol>`],
+['upd','Atualizar o Windows',`<p>Verifique as atualizações mais recentes no Windows Update.</p><p>Se estiver bloqueado, pode ser o software <b>Wub</b>, na pasta Documentos. Abra e desabilite o bloqueio.</p>`],
+['usb','Aplicar o Ratool (bloqueio USB)',`<p>O Ratool deve ficar na pasta Documentos do usuário.</p><ol><li>Abra o software.</li><li>Vá em <b>Definições &gt; Negar acesso a todas as unidades</b>.</li><li>Vá em <b>Ferramentas &gt; Mudar password</b> e defina:${cmd('posto*2222')}</li></ol>`],
+['down','Verificar a pasta Downloads',`<p>Procure instaladores estranhos. Às vezes o usuário está tentando instalar algo que não devia.</p>`],
+['soft','Verificar softwares instalados',`<ol><li>Instale o HiBit Uninstaller:${cmd('winget install HiBitSoftware.HiBitUninstaller')}</li><li>Procure softwares indesejados ou sem sentido para o uso na empresa.</li><li>Pergunte ao usuário se o software é necessário.</li><li>Desinstale o que não for.</li></ol>`]
+];
+const K='checklist-maquinas';
+let st={atual:0,m:[{n:'Máquina 1',f:{}}]};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.m&&s.m.length)st=s}catch(e){}
+const $=id=>document.getElementById(id);
+const salvar=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const atual=()=>st.m[st.atual];
+$('lista').innerHTML=itens.map(([id,t,d])=>`<li id="li-${id}"><div class="row"><input type="checkbox" id="${id}"><label for="${id}">${t}</label><button type="button" data-det="${id}" aria-expanded="false" aria-controls="d-${id}">Expandir</button></div><div class="det" id="d-${id}" hidden>${d}</div></li>`).join('');
+function render(){
+  $('sel').replaceChildren(...st.m.map((m,i)=>new Option(`${m.n} (${itens.filter(x=>m.f[x[0]]).length}/${itens.length})`,i)));
+  $('sel').value=st.atual;
+  let n=0;
+  itens.forEach(([id])=>{const v=!!atual().f[id];$(id).checked=v;$('li-'+id).classList.toggle('done',v);n+=v});
+  $('pg').value=n;
+  $('txt').textContent=n===itens.length?'Tudo concluído nesta máquina':`${n} de ${itens.length} processos concluídos`;
+  salvar();
+}
+$('lista').addEventListener('change',e=>{atual().f[e.target.id]=e.target.checked;render()});
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.det){const d=$('d-'+b.dataset.det);d.hidden=!d.hidden;b.textContent=d.hidden?'Expandir':'Recolher';b.setAttribute('aria-expanded',!d.hidden)}
+  if(b.dataset.copy)copiar(b.dataset.copy,b);
+});
+function copiar(t,b){
+  const fim=ok=>{b.textContent=ok?'Copiado':'Copie manualmente';setTimeout(()=>b.textContent='Copiar',1500)};
+  const antigo=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();fim(ok)};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>fim(true),antigo):antigo();
+}
+function confirmar(b,fn){
+  if(b.dataset.ok){clearTimeout(b.t);b.textContent=b.dataset.ok;delete b.dataset.ok;fn();return}
+  b.dataset.ok=b.textContent;b.textContent='Clique para confirmar';
+  b.t=setTimeout(()=>{b.textContent=b.dataset.ok;delete b.dataset.ok},3000);
+}
+$('sel').onchange=e=>{st.atual=+e.target.value;render()};
+$('novo').onclick=()=>{$('form').hidden=false;$('nome').focus()};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('nome').value.trim();if(!n)return;st.m.push({n,f:{}});st.atual=st.m.length-1;e.target.reset();e.target.hidden=true;render()};
+$('limpar').onclick=e=>confirmar(e.target,()=>{atual().f={};render()});
+$('apagar').onclick=e=>confirmar(e.target,()=>{st.m.splice(st.atual,1);if(!st.m.length)st.m=[{n:'Máquina 1',f:{}}];st.atual=0;render()});
+render();
+</script>
+</body>
+</html>
