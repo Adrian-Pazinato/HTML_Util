@@ -1,171 +1,304 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cortador 1x1</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;display:grid;place-items:center;padding:20px;overflow-x:hidden;
- font:600 15px Nunito,"Trebuchet MS",sans-serif;color:#05324a;
- background:radial-gradient(circle at 12% 18%,#eaff00 0,transparent 32%),
- radial-gradient(circle at 90% 25%,#ff4fd8 0,transparent 28%),
- radial-gradient(ellipse at 50% 115%,#39ff14 0,#00c957 30%,transparent 55%),
- linear-gradient(#0057d9,#00d5ff 60%,#c9fff4);background-attachment:fixed}
-.bolha{position:fixed;border-radius:50%;pointer-events:none;z-index:-1;
- background:radial-gradient(circle at 30% 25%,#fff 0 6%,#ffffff22 22%,#7ffcff22 60%,#eaff00aa 68%,#ff6ae644 71%,transparent 72%);
- animation:boia 9s ease-in-out infinite alternate}
-@keyframes boia{to{transform:translateY(-35px)}}
-main{width:min(500px,100%);padding:20px;border-radius:30px;border:2px solid #fff;
- background:linear-gradient(160deg,#ffffffd9,#c8fbff99 55%,#e6ff9ab3);backdrop-filter:blur(14px);
- box-shadow:0 0 0 4px #b6ff0088,0 25px 60px #00286699,inset 0 2px 0 #fff}
-h1{font:800 clamp(22px,7vw,32px) Unbounded,sans-serif;text-align:center;margin-bottom:14px;
- color:#eaff00;-webkit-text-stroke:6px #043a63;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #00e5ff)}
-.palco{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;border:4px solid #fff;
- box-shadow:0 0 22px #39ff14,inset 0 0 20px #0006;
- background:repeating-conic-gradient(#d5f6ff 0 25%,#fff 0 50%) 0 0/28px 28px}
-canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-canvas:active{cursor:grabbing}
-.vazio{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;
- text-align:center;padding:20px;background:linear-gradient(#e9fdff,#8ee9ff)}
-.vazio b{font:800 20px Unbounded,sans-serif}
-.zoom{display:flex;gap:10px;align-items:center;margin:16px 4px}
-input[type=range]{flex:1;accent-color:#2ecc00}
-.botoes{display:flex;flex-wrap:wrap;gap:10px}
-button{flex:1 1 130px;position:relative;cursor:pointer;font:800 15px Nunito,sans-serif;color:#063500;padding:12px;
- border-radius:99px;border:1px solid #167a00;text-shadow:0 1px 0 #fff9;
- background:linear-gradient(#f4ffc4,#b6ff1f 48%,#62e000 52%,#c6ff4d);
- box-shadow:inset 0 2px 0 #fff,0 4px 10px #00448855}
-button.azul{color:#012b55;border-color:#0469b5;background:linear-gradient(#e3fbff,#6fe3ff 48%,#12b5f5 52%,#8ff6ff)}
-button:hover:enabled{filter:brightness(1.1) saturate(1.2)}
-button:active:enabled{transform:translateY(2px)}
-button:disabled{filter:grayscale(.8);opacity:.55;cursor:default}
-:focus-visible{outline:3px solid #ff2bd1;outline-offset:2px}
-#status{text-align:center;min-height:22px;margin-top:12px}
-[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.bolha{animation:none}}
-</style>
-</head>
-<body>
-<i class="bolha" style="width:180px;height:180px;left:4%;top:55%"></i>
-<i class="bolha" style="width:110px;height:110px;right:8%;top:8%;animation-delay:-4s"></i>
-<i class="bolha" style="width:70px;height:70px;right:18%;bottom:10%;animation-delay:-7s"></i>
-<main>
- <h1>Cortador 1x1</h1>
- <div class="palco">
-  <canvas id="cv" width="1000" height="1000" tabindex="0" aria-label="Área de corte. Arraste ou use as setas para posicionar."></canvas>
-  <div class="vazio" id="vazio">
-   <b>Ctrl + V</b>
-   <span>Cole sua imagem aqui, arraste um arquivo<br>ou use os botões abaixo</span>
-   <button class="azul" id="colar" style="flex:0">Colar</button>
-   <button id="abrir" style="flex:0;white-space:nowrap">Escolher arquivo</button>
-  </div>
- </div>
- <input type="file" id="arquivo" accept="image/*" hidden>
- <label class="zoom">Zoom <input type="range" id="zoom" min="1" max="8" step="0.01" value="1" disabled></label>
- <div class="botoes">
-  <button id="baixar" disabled>Baixar PNG</button>
-  <button class="azul" id="copiar" disabled>Copiar imagem</button>
-  <button class="azul" id="nova" disabled>Trocar imagem</button>
- </div>
- <p id="status" role="status"></p>
-</main>
-<script>
-const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
-let img=null, x=0, y=0, z=1;
-const dedos=new Map();
-const aviso=t=>$('status').textContent=t;
-const lado=()=>Math.min(img.width,img.height)/z;
-
-function desenhar(){
-  ctx.clearRect(0,0,1000,1000);
-  if(!img)return;
-  const s=lado();
-  x=Math.max(s/2,Math.min(img.width-s/2,x));
-  y=Math.max(s/2,Math.min(img.height-s/2,y));
-  ctx.imageSmoothingQuality='high';
-  ctx.drawImage(img,x-s/2,y-s/2,s,s,0,0,1000,1000);
-}
-function zoomPara(v){
-  if(!img)return;
-  z=Math.max(1,Math.min(8,v));$('zoom').value=z;desenhar();
-}
-function mover(dx,dy){
-  if(!img)return;
-  const f=lado()/cv.clientWidth;x-=dx*f;y-=dy*f;desenhar();
-}
-function carregar(blob){
-  if(!blob||!blob.type.startsWith('image/'))return aviso('Isso não é uma imagem. Copie uma imagem e tente de novo.');
-  const url=URL.createObjectURL(blob), n=new Image();
-  n.onload=()=>{
-    URL.revokeObjectURL(url);
-    img=n;x=n.width/2;y=n.height/2;
-    $('vazio').hidden=true;
-    for(const id of ['zoom','baixar','copiar','nova'])$(id).disabled=false;
-    zoomPara(1);aviso('Arraste para posicionar. Use a rolagem ou a pinça para dar zoom.');
-  };
-  n.onerror=()=>{URL.revokeObjectURL(url);aviso('Não consegui abrir essa imagem. Tente PNG ou JPG.')};
-  n.src=url;
-}
-function recorte(){
-  const c=document.createElement('canvas'), s=lado();
-  c.width=c.height=Math.max(1,Math.min(4096,Math.round(s)));
-  const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  g.drawImage(img,x-s/2,y-s/2,s,s,0,0,c.width,c.height);
-  return new Promise((ok,erro)=>c.toBlob(b=>b?ok(b):erro(),'image/png'));
-}
-
-addEventListener('paste',e=>{
-  e.preventDefault();
-  const item=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));
-  carregar(item&&item.getAsFile());
-});
-$('colar').onclick=async()=>{
-  try{
-    for(const item of await navigator.clipboard.read()){
-      const tipo=item.types.find(t=>t.startsWith('image/'));
-      if(tipo)return carregar(await item.getType(tipo));
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cortador 1x1</title>
+  <link rel="shortcut icon" href="https://img.icons8.com/?size=48&id=11929&format=png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Unbounded:wght@800&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0
     }
-    aviso('Não há imagem na área de transferência.');
-  }catch{aviso('O navegador bloqueou o botão. Use Ctrl + V.')}
-};
-$('abrir').onclick=$('nova').onclick=()=>$('arquivo').click();
-$('arquivo').onchange=e=>{if(e.target.files[0])carregar(e.target.files[0]);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();carregar(e.dataTransfer.files[0])});
 
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dedos.set(e.pointerId,e)};
-cv.onpointermove=e=>{
-  const antes=dedos.get(e.pointerId);
-  if(!antes)return;
-  const outro=[...dedos.values()].find(p=>p.pointerId!==e.pointerId);
-  if(outro){
-    const d=p=>Math.hypot(p.clientX-outro.clientX,p.clientY-outro.clientY);
-    zoomPara(z*d(e)/(d(antes)||1));
-  }else mover(e.clientX-antes.clientX,e.clientY-antes.clientY);
-  dedos.set(e.pointerId,e);
-};
-cv.onpointerup=cv.onpointercancel=e=>dedos.delete(e.pointerId);
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomPara(z*Math.exp(-e.deltaY*.0015))},{passive:false});
-cv.onkeydown=e=>{
-  const m={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
-  if(m){e.preventDefault();mover(...m)}
-};
-$('zoom').oninput=e=>zoomPara(+e.target.value);
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+      font: 600 15px Nunito, "Trebuchet MS", sans-serif;
+      color: #05324a;
+      background: radial-gradient(circle at 12% 18%, #eaff00 0, transparent 32%),
+        radial-gradient(circle at 90% 25%, #ff4fd8 0, transparent 28%),
+        radial-gradient(ellipse at 50% 115%, #39ff14 0, #00c957 30%, transparent 55%),
+        linear-gradient(#0057d9, #00d5ff 60%, #c9fff4);
+      background-attachment: fixed
+    }
 
-$('baixar').onclick=async()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(await recorte());a.download='corte-1x1.png';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  aviso('PNG baixado.');
-};
-$('copiar').onclick=async()=>{
-  try{
-    await navigator.clipboard.write([new ClipboardItem({'image/png':recorte()})]);
-    aviso('Imagem copiada.');
-  }catch{aviso('Não deu para copiar neste navegador. Use Baixar PNG.')}
-};
-</script>
+    .bolha {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle at 30% 25%, #fff 0 6%, #ffffff22 22%, #7ffcff22 60%, #eaff00aa 68%, #ff6ae644 71%, transparent 72%);
+      animation: boia 9s ease-in-out infinite alternate
+    }
+
+    @keyframes boia {
+      to {
+        transform: translateY(-35px)
+      }
+    }
+
+    main {
+      width: min(500px, 100%);
+      padding: 20px;
+      border-radius: 30px;
+      border: 2px solid #fff;
+      background: linear-gradient(160deg, #ffffffd9, #c8fbff99 55%, #e6ff9ab3);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 0 4px #b6ff0088, 0 25px 60px #00286699, inset 0 2px 0 #fff
+    }
+
+    h1 {
+      font: 800 clamp(22px, 7vw, 32px) Unbounded, sans-serif;
+      text-align: center;
+      margin-bottom: 14px;
+      color: #eaff00;
+      -webkit-text-stroke: 6px #043a63;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 4px 0 #00e5ff)
+    }
+
+    .palco {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 0 22px #39ff14, inset 0 0 20px #0006;
+      background: repeating-conic-gradient(#d5f6ff 0 25%, #fff 0 50%) 0 0/28px 28px
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none
+    }
+
+    canvas:active {
+      cursor: grabbing
+    }
+
+    .vazio {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(#e9fdff, #8ee9ff)
+    }
+
+    .vazio b {
+      font: 800 20px Unbounded, sans-serif
+    }
+
+    .zoom {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 16px 4px
+    }
+
+    input[type=range] {
+      flex: 1;
+      accent-color: #2ecc00
+    }
+
+    .botoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    button {
+      flex: 1 1 130px;
+      position: relative;
+      cursor: pointer;
+      font: 800 15px Nunito, sans-serif;
+      color: #063500;
+      padding: 12px;
+      border-radius: 99px;
+      border: 1px solid #167a00;
+      text-shadow: 0 1px 0 #fff9;
+      background: linear-gradient(#f4ffc4, #b6ff1f 48%, #62e000 52%, #c6ff4d);
+      box-shadow: inset 0 2px 0 #fff, 0 4px 10px #00448855
+    }
+
+    button.azul {
+      color: #012b55;
+      border-color: #0469b5;
+      background: linear-gradient(#e3fbff, #6fe3ff 48%, #12b5f5 52%, #8ff6ff)
+    }
+
+    button:hover:enabled {
+      filter: brightness(1.1) saturate(1.2)
+    }
+
+    button:active:enabled {
+      transform: translateY(2px)
+    }
+
+    button:disabled {
+      filter: grayscale(.8);
+      opacity: .55;
+      cursor: default
+    }
+
+    :focus-visible {
+      outline: 3px solid #ff2bd1;
+      outline-offset: 2px
+    }
+
+    #status {
+      text-align: center;
+      min-height: 22px;
+      margin-top: 12px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .bolha {
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <i class="bolha" style="width:180px;height:180px;left:4%;top:55%"></i>
+  <i class="bolha" style="width:110px;height:110px;right:8%;top:8%;animation-delay:-4s"></i>
+  <i class="bolha" style="width:70px;height:70px;right:18%;bottom:10%;animation-delay:-7s"></i>
+  <main>
+    <h1>Cortador 1x1</h1>
+    <div class="palco">
+      <canvas id="cv" width="1000" height="1000" tabindex="0"
+        aria-label="Área de corte. Arraste ou use as setas para posicionar."></canvas>
+      <div class="vazio" id="vazio">
+        <b>Ctrl + V</b>
+        <span>Cole sua imagem aqui, arraste um arquivo<br>ou use os botões abaixo</span>
+        <button class="azul" id="colar" style="flex:0">Colar</button>
+        <button id="abrir" style="flex:0;white-space:nowrap">Escolher arquivo</button>
+      </div>
+    </div>
+    <input type="file" id="arquivo" accept="image/*" hidden>
+    <label class="zoom">Zoom <input type="range" id="zoom" min="1" max="8" step="0.01" value="1" disabled></label>
+    <div class="botoes">
+      <button id="baixar" disabled>Baixar PNG</button>
+      <button class="azul" id="copiar" disabled>Copiar imagem</button>
+      <button class="azul" id="nova" disabled>Trocar imagem</button>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d');
+    let img = null, x = 0, y = 0, z = 1;
+    const dedos = new Map();
+    const aviso = t => $('status').textContent = t;
+    const lado = () => Math.min(img.width, img.height) / z;
+
+    function desenhar() {
+      ctx.clearRect(0, 0, 1000, 1000);
+      if (!img) return;
+      const s = lado();
+      x = Math.max(s / 2, Math.min(img.width - s / 2, x));
+      y = Math.max(s / 2, Math.min(img.height - s / 2, y));
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, x - s / 2, y - s / 2, s, s, 0, 0, 1000, 1000);
+    }
+    function zoomPara(v) {
+      if (!img) return;
+      z = Math.max(1, Math.min(8, v)); $('zoom').value = z; desenhar();
+    }
+    function mover(dx, dy) {
+      if (!img) return;
+      const f = lado() / cv.clientWidth; x -= dx * f; y -= dy * f; desenhar();
+    }
+    function carregar(blob) {
+      if (!blob || !blob.type.startsWith('image/')) return aviso('Isso não é uma imagem. Copie uma imagem e tente de novo.');
+      const url = URL.createObjectURL(blob), n = new Image();
+      n.onload = () => {
+        URL.revokeObjectURL(url);
+        img = n; x = n.width / 2; y = n.height / 2;
+        $('vazio').hidden = true;
+        for (const id of ['zoom', 'baixar', 'copiar', 'nova']) $(id).disabled = false;
+        zoomPara(1); aviso('Arraste para posicionar. Use a rolagem ou a pinça para dar zoom.');
+      };
+      n.onerror = () => { URL.revokeObjectURL(url); aviso('Não consegui abrir essa imagem. Tente PNG ou JPG.') };
+      n.src = url;
+    }
+    function recorte() {
+      const c = document.createElement('canvas'), s = lado();
+      c.width = c.height = Math.max(1, Math.min(4096, Math.round(s)));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, x - s / 2, y - s / 2, s, s, 0, 0, c.width, c.height);
+      return new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(), 'image/png'));
+    }
+
+    addEventListener('paste', e => {
+      e.preventDefault();
+      const item = [...e.clipboardData.items].find(i => i.type.startsWith('image/'));
+      carregar(item && item.getAsFile());
+    });
+    $('colar').onclick = async () => {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const tipo = item.types.find(t => t.startsWith('image/'));
+          if (tipo) return carregar(await item.getType(tipo));
+        }
+        aviso('Não há imagem na área de transferência.');
+      } catch { aviso('O navegador bloqueou o botão. Use Ctrl + V.') }
+    };
+    $('abrir').onclick = $('nova').onclick = () => $('arquivo').click();
+    $('arquivo').onchange = e => { if (e.target.files[0]) carregar(e.target.files[0]); e.target.value = '' };
+    addEventListener('dragover', e => e.preventDefault());
+    addEventListener('drop', e => { e.preventDefault(); carregar(e.dataTransfer.files[0]) });
+
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e) };
+    cv.onpointermove = e => {
+      const antes = dedos.get(e.pointerId);
+      if (!antes) return;
+      const outro = [...dedos.values()].find(p => p.pointerId !== e.pointerId);
+      if (outro) {
+        const d = p => Math.hypot(p.clientX - outro.clientX, p.clientY - outro.clientY);
+        zoomPara(z * d(e) / (d(antes) || 1));
+      } else mover(e.clientX - antes.clientX, e.clientY - antes.clientY);
+      dedos.set(e.pointerId, e);
+    };
+    cv.onpointerup = cv.onpointercancel = e => dedos.delete(e.pointerId);
+    cv.addEventListener('wheel', e => { e.preventDefault(); zoomPara(z * Math.exp(-e.deltaY * .0015)) }, { passive: false });
+    cv.onkeydown = e => {
+      const m = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+      if (m) { e.preventDefault(); mover(...m) }
+    };
+    $('zoom').oninput = e => zoomPara(+e.target.value);
+
+    $('baixar').onclick = async () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await recorte()); a.download = 'corte-1x1.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      aviso('PNG baixado.');
+    };
+    $('copiar').onclick = async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': recorte() })]);
+        aviso('Imagem copiada.');
+      } catch { aviso('Não deu para copiar neste navegador. Use Baixar PNG.') }
+    };
+  </script>
 </body>
+
 </html>
