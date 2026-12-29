@@ -1,273 +1,138 @@
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zabbix: novo host</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --mut: #000;
-      --up: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
-      --down: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #000
-    }
-
-    * {
-      box-sizing: border-box;
-      border-radius: 0
-    }
-
-    body {
-      margin: 0;
-      background: #008080;
-      color: #000;
-      font: 13px/1.5 "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Geneva, sans-serif;
-      padding: 24px 10px
-    }
-
-    main {
-      max-width: 760px;
-      margin: auto;
-      background: #c0c0c0;
-      box-shadow: var(--up);
-      padding: 4px 10px 12px
-    }
-
-    h1 {
-      font-size: 13px;
-      margin: 0 -6px 12px;
-      padding: 3px 6px;
-      color: #fff;
-      background: linear-gradient(90deg, #000080, #1084d0)
-    }
-
-    label {
-      display: block;
-      margin-bottom: 3px
-    }
-
-    input {
-      width: 100%;
-      padding: 5px 6px;
-      font: inherit;
-      background: #fff;
-      border: 0;
-      box-shadow: var(--down)
-    }
-
-    details {
-      margin-top: 12px
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: bold;
-      padding: 5px 8px;
-      box-shadow: var(--up)
-    }
-
-    summary:active,
-    details[open] summary {
-      box-shadow: var(--down)
-    }
-
-    input:focus-visible,
-    button:focus-visible,
-    summary:focus-visible {
-      outline: 1px dotted #000;
-      outline-offset: -4px
-    }
-
-    .g {
-      margin-top: 6px;
-      padding: 6px 8px;
-      background: #c0c0c0;
-      border: 2px groove #fff
-    }
-
-    .r {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 3px 0
-    }
-
-    .r span {
-      min-width: 0;
-      overflow-wrap: anywhere
-    }
-
-    code {
-      font: 13px "Fixedsys", "Courier New", monospace
-    }
-
-    button {
-      flex: none;
-      width: 80px;
-      padding: 3px 0;
-      font: inherit;
-      color: #000;
-      background: #c0c0c0;
-      border: 0;
-      box-shadow: var(--up);
-      cursor: pointer
-    }
-
-    button:active {
-      box-shadow: var(--down)
-    }
-
-    .sev {
-      display: inline-block;
-      margin: 3px 0;
-      padding: 1px 10px;
-      font-weight: bold;
-      border: 1px solid #000
-    }
-
-    .tipo {
-      background: #8ecbff
-    }
-
-    .warn {
-      background: #ffc859
-    }
-
-    .dis {
-      background: #e45959
-    }
-
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zabbix: novo host</title>
+<style>
+:root{color-scheme:light;--mut:#000;--up:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;--down:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #000}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:#008080;color:#000;font:13px/1.5 "MS Sans Serif","Microsoft Sans Serif",Tahoma,Geneva,sans-serif;padding:24px 10px}
+main{max-width:760px;margin:auto;background:#c0c0c0;box-shadow:var(--up);padding:4px 10px 12px}
+h1{font-size:13px;margin:0 -6px 12px;padding:3px 6px;color:#fff;background:linear-gradient(90deg,#000080,#1084d0)}
+label{display:block;margin-bottom:3px}
+input{width:100%;padding:5px 6px;font:inherit;background:#fff;border:0;box-shadow:var(--down)}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:bold;padding:5px 8px;box-shadow:var(--up)}
+summary:active,details[open] summary{box-shadow:var(--down)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.g{margin-top:6px;padding:6px 8px;background:#c0c0c0;border:2px groove #fff}
+.r{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:3px 0}
+.r span{min-width:0;overflow-wrap:anywhere}
+code{font:13px "Fixedsys","Courier New",monospace}
+button{flex:none;width:80px;padding:3px 0;font:inherit;color:#000;background:#c0c0c0;border:0;box-shadow:var(--up);cursor:pointer}
+button:active{box-shadow:var(--down)}
+.sev{display:inline-block;margin:3px 0;padding:1px 10px;font-weight:bold;border:1px solid #000}
+.tipo{background:#8ecbff}.warn{background:#ffc859}.dis{background:#e45959}
+ul{margin:0;padding:0;list-style:none}
+</style>
 </head>
-
 <body>
-  <main>
-    <h1>Novo host no Zabbix</h1>
-    <label for="host">Nome do host</label>
-    <input id="host" autocomplete="off" spellcheck="false">
+<main>
+<h1>Novo host no Zabbix</h1>
+<label for="host">Nome do host</label>
+<input id="host" autocomplete="off" spellcheck="false">
 
-    <details>
-      <summary>Item</summary>
-      <div id="itens"></div>
-      <div class="g"><b>Etiquetas</b>
-        <div style="color:var(--mut)">Exemplo de como deve
-          ficar:<br><code>component | health</code><br><code>component | network</code></div>
-        <ul id="tags"></ul>
-      </div>
-    </details>
+<details>
+<summary>Item</summary>
+<div id="itens"></div>
+<div class="g"><b>Etiquetas</b><div style="color:var(--mut)">Exemplo de como deve ficar:<br><code>component | health</code><br><code>component | network</code></div><ul id="tags"></ul></div>
+</details>
 
-    <details>
-      <summary>Trigger</summary>
-      <div id="triggers"></div>
-      <div class="g"><b>Etiquetas</b>
-        <div style="color:var(--mut)">Exemplo de como deve
-          ficar:<br><code>scope | availability</code><br><code>scope | performance</code></div>
-        <ul id="tagsTrigger"></ul>
-      </div>
-    </details>
-  </main>
-  <script>
-    const itens = [
-      ["ICMP loss", "icmppingloss"],
-      ["ICMP ping", "icmpping"],
-      ["ICMP response time", "icmppingsec"]
-    ];
-    const triggers = [
-      {
-        n: "Ping ICMP: Alta perda de pacotes", d: "Loss: {ITEM.LASTVALUE1}",
-        e: "min(/HOST/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/HOST/icmppingloss,5m)<100", s: "Atenção", c: "warn"
-      },
-      {
-        n: "Ping ICMP: Host indisponível",
-        e: "max(/HOST/icmpping,#1)=0", s: "Desastre", c: "dis"
-      },
-      {
-        n: "Ping ICMP: Tempo de resposta alto", d: "Value: {ITEM.LASTVALUE1}",
-        e: "avg(/HOST/icmppingsec,1m)>{$ICMP_RESPONSE_TIME_WARN}", s: "Atenção", c: "warn"
-      }
-    ];
-    const host = document.getElementById("host");
+<details>
+<summary>Trigger</summary>
+<div id="triggers"></div>
+<div class="g"><b>Etiquetas</b><div style="color:var(--mut)">Exemplo de como deve ficar:<br><code>scope | availability</code><br><code>scope | performance</code></div><ul id="tagsTrigger"></ul></div>
+</details>
+</main>
+<script>
+const itens = [
+  ["ICMP loss","icmppingloss"],
+  ["ICMP ping","icmpping"],
+  ["ICMP response time","icmppingsec"]
+];
+const triggers = [
+  {n:"Ping ICMP: Alta perda de pacotes", d:"Loss: {ITEM.LASTVALUE1}",
+   e:"min(/HOST/icmppingloss,5m)>{$ICMP_LOSS_WARN} and min(/HOST/icmppingloss,5m)<100", s:"Atenção", c:"warn"},
+  {n:"Ping ICMP: Host indisponível",
+   e:"max(/HOST/icmpping,#1)=0", s:"Desastre", c:"dis"},
+  {n:"Ping ICMP: Tempo de resposta alto", d:"Value: {ITEM.LASTVALUE1}",
+   e:"avg(/HOST/icmppingsec,1m)>{$ICMP_RESPONSE_TIME_WARN}", s:"Atenção", c:"warn"}
+];
+const host = document.getElementById("host");
 
-    function copiar(texto, botao) {
-      const fim = ok => {
-        botao.textContent = ok ? "Copiado" : "Falhou";
-        setTimeout(() => botao.textContent = "Copiar", 1200);
-      };
-      const reserva = () => {
-        const t = document.createElement("textarea");
-        t.value = texto;
-        document.body.appendChild(t);
-        t.select();
-        let ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) { }
-        t.remove();
-        fim(ok);
-      };
-      if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => fim(true), reserva);
-      else reserva();
-    }
+function copiar(texto, botao){
+  const fim = ok => {
+    botao.textContent = ok ? "Copiado" : "Falhou";
+    setTimeout(() => botao.textContent = "Copiar", 1200);
+  };
+  const reserva = () => {
+    const t = document.createElement("textarea");
+    t.value = texto;
+    document.body.appendChild(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(e) {}
+    t.remove();
+    fim(ok);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => fim(true), reserva);
+  else reserva();
+}
 
-    function linha(pai, rotulo, valor, expr) {
-      const div = document.createElement(pai.tagName === "UL" ? "li" : "div");
-      div.className = "r";
-      const span = document.createElement("span");
-      if (rotulo) {
-        const b = document.createElement("b");
-        b.textContent = rotulo + ": ";
-        span.appendChild(b);
-      }
-      const code = document.createElement("code");
-      const atual = () => expr ? valor.replaceAll("/HOST/", () => "/" + (host.value.trim() || "HOST") + "/") : valor;
-      code.textContent = atual();
-      if (expr) host.addEventListener("input", () => code.textContent = atual());
-      span.appendChild(code);
-      const bt = document.createElement("button");
-      bt.type = "button";
-      bt.textContent = "Copiar";
-      bt.onclick = () => {
-        if (expr && !host.value.trim()) { host.focus(); host.placeholder = "Digite o nome do host antes de copiar a expressão"; return; }
-        copiar(atual(), bt);
-      };
-      div.append(span, bt);
-      pai.appendChild(div);
-    }
+function linha(pai, rotulo, valor, expr){
+  const div = document.createElement(pai.tagName === "UL" ? "li" : "div");
+  div.className = "r";
+  const span = document.createElement("span");
+  if (rotulo){
+    const b = document.createElement("b");
+    b.textContent = rotulo + ": ";
+    span.appendChild(b);
+  }
+  const code = document.createElement("code");
+  const atual = () => expr ? valor.replaceAll("/HOST/", () => "/" + (host.value.trim() || "HOST") + "/") : valor;
+  code.textContent = atual();
+  if (expr) host.addEventListener("input", () => code.textContent = atual());
+  span.appendChild(code);
+  const bt = document.createElement("button");
+  bt.type = "button";
+  bt.textContent = "Copiar";
+  bt.onclick = () => {
+    if (expr && !host.value.trim()){ host.focus(); host.placeholder = "Digite o nome do host antes de copiar a expressão"; return; }
+    copiar(atual(), bt);
+  };
+  div.append(span, bt);
+  pai.appendChild(div);
+}
 
-    function grupo(id) {
-      const g = document.createElement("div");
-      g.className = "g";
-      document.getElementById(id).appendChild(g);
-      return g;
-    }
+function grupo(id){
+  const g = document.createElement("div");
+  g.className = "g";
+  document.getElementById(id).appendChild(g);
+  return g;
+}
 
-    itens.forEach(([n, k]) => {
-      const g = grupo("itens");
-      linha(g, "Nome", n);
-      const tipo = document.createElement("span");
-      tipo.className = "sev tipo";
-      tipo.textContent = "Tipo Monitoração simples";
-      g.appendChild(tipo);
-      linha(g, "Chave", k);
-    });
-    ["scope", "availability", "performance"].forEach(t => linha(document.getElementById("tagsTrigger"), "", t));
-    ["component", "health", "network"].forEach(t => linha(document.getElementById("tags"), "", t));
-    triggers.forEach(t => {
-      const g = grupo("triggers");
-      linha(g, "Nome", t.n);
-      if (t.d) linha(g, "Dados operacionais", t.d);
-      linha(g, "Expressão", t.e, true);
-      const s = document.createElement("span");
-      s.className = "sev " + t.c;
-      s.textContent = t.s;
-      g.appendChild(s);
-    });
-  </script>
+itens.forEach(([n,k]) => {
+  const g = grupo("itens");
+  linha(g, "Nome", n);
+  const tipo = document.createElement("span");
+  tipo.className = "sev tipo";
+  tipo.textContent = "Tipo Monitoração simples";
+  g.appendChild(tipo);
+  linha(g, "Chave", k);
+});
+["scope","availability","performance"].forEach(t => linha(document.getElementById("tagsTrigger"), "", t));
+["component","health","network"].forEach(t => linha(document.getElementById("tags"), "", t));
+triggers.forEach(t => {
+  const g = grupo("triggers");
+  linha(g, "Nome", t.n);
+  if (t.d) linha(g, "Dados operacionais", t.d);
+  linha(g, "Expressão", t.e, true);
+  const s = document.createElement("span");
+  s.className = "sev " + t.c;
+  s.textContent = t.s;
+  g.appendChild(s);
+});
+</script>
 </body>
-
 </html>
