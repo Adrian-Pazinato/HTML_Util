@@ -42,14 +42,13 @@
     fieldset {
       margin: 10px 6px;
       border: 2px groove #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
       padding: 8px
     }
 
     button {
       display: flex;
+      width: 100%;
+      margin: 0 0 6px;
       align-items: center;
       gap: 10px;
       text-align: left;
@@ -100,7 +99,32 @@
   </main>
   <script>
     const grupos = { a: [["AnyDesk", "winget install -e --id AnyDesk.AnyDesk"], ["CrystalDiskInfo", "winget install -e --id CrystalDewWorld.CrystalDiskInfo"], ["Adobe Acrobat Reader", "winget install -e --id Adobe.Acrobat.Reader.64-bit"], ["PDF24 Creator", "winget install -e --id geeksoftwareGmbH.PDF24Creator"], ["WinRAR", "winget install -e --id RARLab.WinRAR"], ["HWMonitor", "winget install -e --id CPUID.HWMonitor"], ["Driver Booster", "winget install -e --id IObit.DriverBooster"], ["Kudu", "winget install --id AdventDevelopmentInc.Kudu --exact"], ["OpenVPN", "winget install -e --id OpenVPNTechnologies.OpenVPN"], ["DiskGenius", "winget install -e --id Eassos.DiskGenius"], ["Advanced IP Scanner", "winget install -e --id Famatech.AdvancedIPScanner"], ["NAPS2", "winget install -e --id Cyanfish.NAPS2"], ["WinScript", "winget install flick9000.WinScript"], ["OneDrive", "winget install Microsoft.OneDrive -e --silent"], ["HopToDesk", "winget install hoptodesk.hoptodesk"], ["OpenAL", "winget install CreativeTechnology.OpenAL"], ["WizTree", "winget install AntibodySoftware.WizTree"], ["HiBit Uninstaller", "winget install HiBitSoftware.HiBitUninstaller"], ["HiBit StartUp Manager", "winget install HiBitSoftware.StartUpManager"]], b: [["Arroxy", "winget install -e --id AntonioOrionus.Arroxy"], ["Google Chrome", "winget install -e --id Google.Chrome"], ["Spotify", "winget install -e --id Spotify.Spotify"], ["Telegram", "winget install -e --id Telegram.TelegramDesktop"], ["Notion", "winget install -e --id Notion.Notion"]] };
-    const sites = { "AnyDesk": "anydesk.com", "CrystalDiskInfo": "crystalmark.info", "Adobe Acrobat Reader": "adobe.com", "PDF24 Creator": "pdf24.org", "WinRAR": "win-rar.com", "HWMonitor": "cpuid.com", "Driver Booster": "iobit.com", "Kudu": "usekudu.com", "OpenVPN": "openvpn.net", "DiskGenius": "diskgenius.com", "Advanced IP Scanner": "advanced-ip-scanner.com", "NAPS2": "naps2.com", "WinScript": "winscript.cc", "OneDrive": "onedrive.live.com", "HopToDesk": "hoptodesk.com", "OpenAL": "openal.org", "WizTree": "diskanalyzer.com", "HiBit Uninstaller": "hibitsoft.ir", "HiBit StartUp Manager": "hibitsoft.ir", "Arroxy": "arroxy.orionus.dev", "Google Chrome": "google.com", "Spotify": "spotify.com", "Telegram": "telegram.org", "Notion": "notion.so" };
+    const icones = {
+      "AnyDesk": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/anydesk.png",
+      "CrystalDiskInfo": "https://tweakers.net/ext/i/2004637378.png",
+      "Adobe Acrobat Reader": "https://i.postimg.cc/wvbKJzmr/acrobat.png",
+      "PDF24 Creator": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/pdf24.png",
+      "WinRAR": "https://i.postimg.cc/mrqHDZxJ/winrar.png",
+      "HWMonitor": "https://i.postimg.cc/65W1fQwD/hwmonitor.png",
+      "Driver Booster": "https://community.chocolatey.org/content/packageimages/driverbooster.11.5.0.85.png",
+      "Kudu": "https://raw.githubusercontent.com/AdventDevInc/kudu/HEAD/resources/icon.png",
+      "OpenVPN": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/openvpn.png",
+      "DiskGenius": "https://community.chocolatey.org/content/packageimages/diskgenius.5.4.2.1239.png",
+      "Advanced IP Scanner": "https://community.chocolatey.org/content/packageimages/advanced-ip-scanner.2.5.4594.1.png",
+      "NAPS2": "https://raw.githubusercontent.com/cyanfish/naps2/HEAD/NAPS2.Lib/Icons/scanner_128.png",
+      "WinScript": "https://i.ibb.co/5WvDZdDb/winscript-upscayl-4x-upscayl-standard-4x.png",
+      "OneDrive": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/microsoft-onedrive.png",
+      "HopToDesk": "https://raw.githubusercontent.com/hoptodesk/hoptodesk/HEAD/res/128x128.png",
+      "OpenAL": "https://www.openal.org/favicon.ico",
+      "WizTree": "https://antibodysoftware-17031.kxcdn.com/images/wiztree445x.png",
+      "HiBit Uninstaller": "https://www.hibitsoft.ir/images/Uninstaller-icon.png",
+      "HiBit StartUp Manager": "https://www.hibitsoft.ir/images/Startup-Manager-icon.png",
+      "Arroxy": "https://raw.githubusercontent.com/antonio-orionus/Arroxy/HEAD/packages/shell/assets/icon.png",
+      "Google Chrome": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/google-chrome.png",
+      "Spotify": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/spotify.png",
+      "Telegram": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/telegram.png",
+      "Notion": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/notion.png"
+    };
     const st = document.getElementById("st");
     function copiar(nome, cmd) {
       const fim = ok => st.textContent = ok ? nome + " copiado: " + cmd : "Não foi possível copiar. Copie manualmente: " + cmd;
@@ -122,7 +146,7 @@
         const b = document.createElement("button");
         b.type = "button";
         const img = document.createElement("img");
-        img.src = "https://icons.duckduckgo.com/ip3/" + sites[nome] + ".ico";
+        img.src = icones[nome];
         img.alt = "";
         img.onerror = () => img.style.visibility = "hidden";
         b.append(img, nome);
