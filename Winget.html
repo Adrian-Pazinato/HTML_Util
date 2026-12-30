@@ -91,15 +91,6 @@
       flex: none;
       background: rgba(255, 255, 255, .92)
     }
-
-    #st {
-      position: sticky;
-      bottom: 0;
-      margin: 0;
-      padding: 12px 14px;
-      background: #000;
-      overflow-wrap: anywhere
-    }
   </style>
 </head>
 
@@ -112,7 +103,6 @@
     <fieldset id="b">
       <legend>Outros</legend>
     </fieldset>
-    <p id="st" aria-live="polite">Clique em um programa para copiar o comando.</p>
   </main>
   <script>
     const grupos = { a: [["AnyDesk", "winget install -e --id AnyDesk.AnyDesk"], ["CrystalDiskInfo", "winget install -e --id CrystalDewWorld.CrystalDiskInfo"], ["Adobe Acrobat Reader", "winget install -e --id Adobe.Acrobat.Reader.64-bit"], ["PDF24 Creator", "winget install -e --id geeksoftwareGmbH.PDF24Creator"], ["WinRAR", "winget install -e --id RARLab.WinRAR"], ["HWMonitor", "winget install -e --id CPUID.HWMonitor"], ["Driver Booster", "winget install -e --id IObit.DriverBooster"], ["Kudu", "winget install --id AdventDevelopmentInc.Kudu --exact"], ["OpenVPN", "winget install -e --id OpenVPNTechnologies.OpenVPN"], ["DiskGenius", "winget install -e --id Eassos.DiskGenius"], ["Advanced IP Scanner", "winget install -e --id Famatech.AdvancedIPScanner"], ["NAPS2", "winget install -e --id Cyanfish.NAPS2"], ["WinScript", "winget install flick9000.WinScript"], ["OneDrive", "winget install Microsoft.OneDrive -e --silent"], ["HopToDesk", "winget install hoptodesk.hoptodesk"], ["WizTree", "winget install AntibodySoftware.WizTree"], ["HiBit Uninstaller", "winget install HiBitSoftware.HiBitUninstaller"], ["HiBit StartUp Manager", "winget install HiBitSoftware.StartUpManager"]], b: [["Arroxy", "winget install -e --id AntonioOrionus.Arroxy"], ["Google Chrome", "winget install -e --id Google.Chrome"], ["Spotify", "winget install -e --id Spotify.Spotify"], ["Telegram", "winget install -e --id Telegram.TelegramDesktop"], ["Notion", "winget install -e --id Notion.Notion"]] };
@@ -141,9 +131,15 @@
       "Telegram": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/telegram.png",
       "Notion": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/notion.png"
     };
-    const st = document.getElementById("st");
     function copiar(nome, cmd) {
-      const fim = ok => st.textContent = ok ? nome + " copiado: " + cmd : "Não foi possível copiar. Copie manualmente: " + cmd;
+      const fim = ok => {
+        if (!ok) { prompt("Não foi possível copiar. Copie o comando:", cmd); return; }
+        // clarão suave: clareia (fade in) e volta à cor normal (fade out)
+        document.body.animate(
+          [{ backgroundColor: "#180052" }, { backgroundColor: "#3b1c8c", offset: 0.3 }, { backgroundColor: "#180052" }],
+          { duration: 500, easing: "ease-in-out" }
+        );
+      };
       const reserva = () => {
         const t = document.createElement("textarea");
         t.value = cmd;
