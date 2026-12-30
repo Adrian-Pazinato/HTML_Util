@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instaladores winget</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    :root {
+      --up: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+      --down: inset -1px -1px #fff, inset 1px 1px #000, inset -2px -2px #dfdfdf, inset 2px 2px #808080
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 10px;
+      background: #008080;
+      font: 12px "MS Sans Serif", "Microsoft Sans Serif", Tahoma, sans-serif;
+      color: #000
+    }
+
+    main {
+      max-width: 620px;
+      margin: auto;
+      background: #c0c0c0;
+      padding: 3px;
+      box-shadow: var(--up)
+    }
+
+    h1 {
+      margin: 0;
+      padding: 3px 6px;
+      font-size: 12px;
+      color: #fff;
+      background: linear-gradient(90deg, #000080, #1084d0)
+    }
+
+    fieldset {
+      margin: 10px 6px;
+      border: 2px groove #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font: inherit;
+      color: #000;
+      background: #c0c0c0;
+      border: 0;
+      padding: 8px;
+      box-shadow: var(--up);
+      cursor: pointer
+    }
+
+    button:active {
+      box-shadow: var(--down)
+    }
+
+    button:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -4px
+    }
+
+    button img {
+      width: 20px;
+      height: 20px;
+      flex: none
+    }
+
+    #st {
+      margin: 0 3px 3px;
+      padding: 3px 6px;
+      box-shadow: var(--down);
+      font-family: "Courier New", monospace;
+      overflow-wrap: anywhere
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Instaladores winget</h1>
+    <fieldset id="a">
+      <legend>Programas</legend>
+    </fieldset>
+    <fieldset id="b">
+      <legend>Outros</legend>
+    </fieldset>
+    <p id="st" aria-live="polite">Clique em um programa para copiar o comando.</p>
+  </main>
+  <script>
+    const grupos = { a: [["AnyDesk", "winget install -e --id AnyDesk.AnyDesk"], ["CrystalDiskInfo", "winget install -e --id CrystalDewWorld.CrystalDiskInfo"], ["Adobe Acrobat Reader", "winget install -e --id Adobe.Acrobat.Reader.64-bit"], ["PDF24 Creator", "winget install -e --id geeksoftwareGmbH.PDF24Creator"], ["WinRAR", "winget install -e --id RARLab.WinRAR"], ["HWMonitor", "winget install -e --id CPUID.HWMonitor"], ["Driver Booster", "winget install -e --id IObit.DriverBooster"], ["Kudu", "winget install --id AdventDevelopmentInc.Kudu --exact"], ["OpenVPN", "winget install -e --id OpenVPNTechnologies.OpenVPN"], ["DiskGenius", "winget install -e --id Eassos.DiskGenius"], ["Advanced IP Scanner", "winget install -e --id Famatech.AdvancedIPScanner"], ["NAPS2", "winget install -e --id Cyanfish.NAPS2"], ["WinScript", "winget install flick9000.WinScript"], ["OneDrive", "winget install Microsoft.OneDrive -e --silent"], ["HopToDesk", "winget install hoptodesk.hoptodesk"], ["OpenAL", "winget install CreativeTechnology.OpenAL"], ["WizTree", "winget install AntibodySoftware.WizTree"], ["HiBit Uninstaller", "winget install HiBitSoftware.HiBitUninstaller"], ["HiBit StartUp Manager", "winget install HiBitSoftware.StartUpManager"]], b: [["Arroxy", "winget install -e --id AntonioOrionus.Arroxy"], ["Google Chrome", "winget install -e --id Google.Chrome"], ["Spotify", "winget install -e --id Spotify.Spotify"], ["Telegram", "winget install -e --id Telegram.TelegramDesktop"], ["Notion", "winget install -e --id Notion.Notion"]] };
+    const sites = { "AnyDesk": "anydesk.com", "CrystalDiskInfo": "crystalmark.info", "Adobe Acrobat Reader": "adobe.com", "PDF24 Creator": "pdf24.org", "WinRAR": "win-rar.com", "HWMonitor": "cpuid.com", "Driver Booster": "iobit.com", "Kudu": "usekudu.com", "OpenVPN": "openvpn.net", "DiskGenius": "diskgenius.com", "Advanced IP Scanner": "advanced-ip-scanner.com", "NAPS2": "naps2.com", "WinScript": "winscript.cc", "OneDrive": "onedrive.live.com", "HopToDesk": "hoptodesk.com", "OpenAL": "openal.org", "WizTree": "diskanalyzer.com", "HiBit Uninstaller": "hibitsoft.ir", "HiBit StartUp Manager": "hibitsoft.ir", "Arroxy": "arroxy.orionus.dev", "Google Chrome": "google.com", "Spotify": "spotify.com", "Telegram": "telegram.org", "Notion": "notion.so" };
+    const st = document.getElementById("st");
+    function copiar(nome, cmd) {
+      const fim = ok => st.textContent = ok ? nome + " copiado: " + cmd : "Não foi possível copiar. Copie manualmente: " + cmd;
+      const reserva = () => {
+        const t = document.createElement("textarea");
+        t.value = cmd;
+        document.body.appendChild(t);
+        t.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { }
+        t.remove();
+        fim(ok);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(cmd).then(() => fim(true), reserva);
+      else reserva();
+    }
+    for (const [id, lista] of Object.entries(grupos))
+      for (const [nome, cmd] of lista) {
+        const b = document.createElement("button");
+        b.type = "button";
+        const img = document.createElement("img");
+        img.src = "https://icons.duckduckgo.com/ip3/" + sites[nome] + ".ico";
+        img.alt = "";
+        img.onerror = () => img.style.visibility = "hidden";
+        b.append(img, nome);
+        b.onclick = () => copiar(nome, cmd);
+        document.getElementById(id).appendChild(b);
+      }
+  </script>
+</body>
+
+</html>
