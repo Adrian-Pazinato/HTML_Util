@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="https://img.icons8.com/?size=64&id=sSAFPHke6BIL&format=png">
+  <title>Tempo de filme</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 12px;
+      min-height: 100vh;
+      color: #222;
+      font: 14px/1.5 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+      background: repeating-linear-gradient(#fff 0 2px, #ececec 2px 4px)
+    }
+
+    main {
+      max-width: 480px;
+      margin: auto;
+      background: #fff;
+      border: 1px solid #999;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .25)
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(#fdfdfd, #d4d4d4 50%, #c2c2c2 51%, #e6e6e6);
+      border-bottom: 1px solid #888
+    }
+
+    nav span {
+      padding: 6px 18px;
+      font-size: 12px;
+      border-right: 1px solid #aaa
+    }
+
+    nav span:first-child {
+      border-left: 1px solid #aaa
+    }
+
+    h1 {
+      margin: 22px 16px 2px;
+      text-align: center;
+      font: italic 400 38px/1.1 "Apple Garamond", Garamond, "EB Garamond", Georgia, serif
+    }
+
+    .sub {
+      text-align: center;
+      color: #777;
+      margin: 0 0 8px
+    }
+
+    section {
+      padding: 10px 24px
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      gap: 16px;
+      justify-content: center
+    }
+
+    input[type=number] {
+      width: 80px;
+      padding: 5px;
+      font: inherit;
+      text-align: center;
+      border: 1px solid #888;
+      border-radius: 4px;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, .2)
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: #2a7de1
+    }
+
+    label b {
+      color: #06c
+    }
+
+    .res {
+      margin: 6px 24px 22px;
+      padding: 14px;
+      text-align: center;
+      border: 1px solid #5c93cc;
+      border-radius: 14px;
+      background: linear-gradient(#e9f5ff, #bfdcfa 50%, #a6ccf6 51%, #d4ebff)
+    }
+
+    .res strong {
+      display: block;
+      font: 400 30px Garamond, Georgia, serif;
+      margin-bottom: 6px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <nav aria-hidden="true"><span>Filme</span><span>Velocidade</span><span>Resultado</span></nav>
+    <h1>Tenho ansiedade nível 2</h1>
+    <p class="sub">ou as vezes o filme só é uma merda mesmo</p>
+    <section>
+      <fieldset>
+        <label>Horas <input type="number" id="h" min="0" value="2"></label>
+        <label>Minutos <input type="number" id="m" min="0" max="59" value="0"></label>
+      </fieldset>
+    </section>
+    <section>
+      <label for="v">Velocidade: <b id="vt">2x</b></label>
+      <input type="range" id="v" min="1" max="3" step="0.05" value="2">
+    </section>
+    <div class="res" aria-live="polite">
+      Tempo poupado<strong id="poupado"></strong>
+      Tempo final do filme<strong id="final"></strong>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const fmt = min => { const t = Math.round(min); return Math.floor(t / 60) + " h " + (t % 60) + " min"; };
+    function calcular() {
+      const total = Math.max(0, +$("h").value || 0) * 60 + Math.max(0, +$("m").value || 0);
+      const v = +$("v").value;
+      const final = Math.round(total / v);
+      $("vt").textContent = v.toLocaleString("pt-BR") + "x";
+      $("final").textContent = fmt(final);
+      $("poupado").textContent = fmt(total - final);
+    }
+    ["h", "m", "v"].forEach(id => $(id).addEventListener("input", calcular));
+    calcular();
+  </script>
+</body>
+
+</html>
