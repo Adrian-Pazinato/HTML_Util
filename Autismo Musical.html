@@ -6,195 +6,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Autismo Musical</title>
     <link rel="icon" type="image/png" href="https://win98icons.alexmeub.com/icons/png/cd_drive-0.png">
-    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI&family=Open+Sans:wght@400;600;700&display=swap"
-        rel="stylesheet">
     <style>
-        :root {
-            --aero-blue: #0078d7;
-            --aero-sky: #e1effa;
-            --aero-green: #32cd32;
-            --glass-bg: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.4);
-            --text-dark: #1a3a5a;
-            --glossy-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 100%);
+        * {
+            box-sizing: border-box;
+            border-radius: 0;
         }
 
         body {
-            background-image: url('https://cdn.wallpaperhub.app/cloudcache/a/7/d/3/6/9/a7d369b7c8b4ecc0f0ffe790f233cbe58b7154c0.jpg');
-            color: var(--text-dark);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-position: center;
-            background-attachment: fixed;
+            background: #3a6ea5 url('https://cdn.wallpaperhub.app/cloudcache/a/7/d/3/6/9/a7d369b7c8b4ecc0f0ffe790f233cbe58b7154c0.jpg') center / cover no-repeat fixed;
+            font-family: Tahoma, Verdana, Geneva, sans-serif;
+            color: #000;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            overflow-x: hidden;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            top: -10%;
-            left: -10%;
-            width: 40%;
-            height: 40%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
-            z-index: -1;
+            padding: 16px 0;
         }
 
         .container {
-            background: var(--glass-bg);
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
-            padding: 2.5rem;
-            border-radius: 30px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15),
-                inset 0 0 20px rgba(255, 255, 255, 0.5);
-            max-width: 500px;
-            width: 90%;
+            border: 3px solid #0055e5;
+            box-shadow: 4px 4px 12px rgba(0, 0, 0, .45);
             text-align: center;
-            border: 1px solid var(--glass-border);
-            position: relative;
-            overflow: hidden;
+            padding: 0 16px 8px;
         }
 
-        .container::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: var(--glossy-gradient);
-            pointer-events: none;
-            z-index: 1;
+        .titlebar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0 -16px;
+            padding: 4px 5px 5px 8px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 13px;
+            text-shadow: 1px 1px #0f1089;
+            background: linear-gradient(180deg, #0997ff 0%, #0053ee 10%, #0050ee 40%, #0066ff 88%, #003dd7 100%);
+        }
+
+        .btns {
+            display: flex;
+            gap: 2px;
+        }
+
+        .btns i {
+            width: 21px;
+            height: 21px;
+            border: 1px solid #fff;
+            background: #2a62d9;
+            font-style: normal;
+            line-height: 17px;
+        }
+
+        .btns i:last-child {
+            background: #d9542c;
         }
 
         h1 {
-            color: var(--aero-blue);
-            font-size: 2.4rem;
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8);
-            position: relative;
-            z-index: 2;
+            font-size: 2rem;
+            margin: 16px 0 0;
         }
 
-        p.subtitle {
-            color: #4a6a8a;
-            margin-bottom: 2rem;
-            font-weight: 600;
-            position: relative;
-            z-index: 2;
+        h2 {
+            margin: 0;
         }
 
         .input-group {
-            margin-bottom: 2.5rem;
-            position: relative;
-            z-index: 2;
+            margin: 14px 0 18px;
         }
 
         label {
             display: block;
-            margin-bottom: 0.8rem;
-            font-weight: 700;
-            color: var(--aero-blue);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #0046d5;
         }
 
         input[type="text"] {
-            background: rgba(255, 255, 255, 0.9);
-            border: 2px solid #b4d3ee;
-            color: var(--text-dark);
-            padding: 15px;
             width: 100%;
-            box-sizing: border-box;
-            border-radius: 50px;
-            font-size: 1.1rem;
+            padding: 8px;
+            font: inherit;
             text-align: center;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            outline: none;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            background: #fff;
+            border: 1px solid #7f9db9;
         }
 
         input[type="text"]:focus {
-            border-color: var(--aero-blue);
-            box-shadow: 0 0 15px rgba(0, 120, 215, 0.3), inset 0 2px 5px rgba(0, 0, 0, 0.05);
-            transform: scale(1.02);
+            outline: 2px solid #ffb52c;
+            outline-offset: -1px;
         }
 
         .links-area {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            position: relative;
-            z-index: 2;
+            gap: 10px;
         }
 
         .link-card {
             display: block;
-            padding: 20px;
-            background: linear-gradient(to bottom, #ffffff 0%, #f0f7ff 100%);
-            color: var(--aero-blue);
+            padding: 10px;
+            color: #000;
             text-decoration: none;
-            border: 1px solid #c8d9e7;
-            border-radius: 20px;
-            transition: all 0.4s ease;
-            font-weight: 700;
-            opacity: 0.6;
+            font-weight: bold;
+            border: 1px solid #003c74;
+            background: linear-gradient(180deg, #fff 0%, #f0f0ea 85%, #d6d0c5 100%);
+            opacity: .55;
             pointer-events: none;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
         }
 
         .link-card.active {
             opacity: 1;
             pointer-events: auto;
-            border: 2px solid #a0c4ff;
-            background: linear-gradient(to bottom, #ffffff 0%, #e6f2ff 100%);
         }
 
         .link-card.active:hover {
-            transform: translateY(-5px);
-            background: linear-gradient(to bottom, #e6f2ff 0%, #ffffff 100%);
-            box-shadow: 0 8px 25px rgba(0, 120, 215, 0.2);
-            border-color: var(--aero-blue);
+            box-shadow: inset 0 0 0 2px #ffb52c;
+        }
+
+        .link-card.active:active {
+            background: #e3e2da;
         }
 
         .link-card span {
             display: block;
-            font-size: 0.75rem;
-            font-weight: 400;
-            color: #6a8ead;
-            margin-top: 8px;
+            margin-top: 6px;
+            padding: 3px 6px;
+            font-weight: normal;
+            font-size: 12px;
             word-break: break-all;
-            background: rgba(255, 255, 255, 0.5);
-            padding: 4px 10px;
-            border-radius: 10px;
+            background: #fff;
+            border: 1px solid #7f9db9;
         }
 
         #status {
-            margin-top: 25px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #6a8ead;
-            position: relative;
-            z-index: 2;
-        }
-
-        @keyframes shine {
-            0% {
-                background-position: -100% 0;
-            }
-
-            100% {
-                background-position: 200% 0;
-            }
+            margin: 14px -8px 0;
+            padding: 4px 8px;
+            font-size: 12px;
+            text-align: left;
+            border: 1px solid;
+            border-color: #aca899 #fff #fff #aca899;
+            color: #444;
         }
     </style>
 </head>
@@ -202,11 +158,13 @@
 <body>
 
     <div class="container">
+        <div class="titlebar"><span>Autismo Musical</span><span class="btns"
+                aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
         <h1>🪼🪼🪼🪼🪼🪼</h1>
         <h2></h2>
         <div class="input-group">
             <label for="artistId">𝕥𝕙𝕖 𝕗𝕦𝕥𝕦𝕣𝕖 𝕚𝕤 𝕓𝕣𝕚𝕘𝕙𝕥</label>
-            <input type="text" id="artistId" placeholder="Cole o ID aqui..." autocomplete="off">
+            <input type="text" id="artistId" placeholder="Cole o link ou ID do artista..." autocomplete="off">
         </div>
 
         <div class="links-area">
@@ -249,7 +207,13 @@
         };
 
         inputField.addEventListener('input', function () {
-            const value = this.value.trim();
+            let value = this.value.trim();
+            // de um link do Spotify, fica só o ID que vem depois de "artist/" (ou "artist:")
+            const achado = value.match(/artist[\/:]([A-Za-z0-9]+)/);
+            if (achado) {
+                value = achado[1];
+                this.value = value;
+            }
 
             if (value.length > 0) {
                 const finalUrl1 = baseUrls.artistTools + value;
@@ -268,7 +232,7 @@
                 link3.classList.add('active');
 
                 statusText.textContent = "Sistema pronto. Clique nos links acima.";
-                statusText.style.color = "#32cd32";
+                statusText.style.color = "#1c6b1c";
             } else {
                 link1.href = "#";
                 urlDisplay1.textContent = "https://app.artist.tools/artist/...";
@@ -283,7 +247,7 @@
                 link3.classList.remove('active');
 
                 statusText.textContent = "Aguardando entrada de dados...";
-                statusText.style.color = "#6a8ead";
+                statusText.style.color = "#444";
             }
         });
     </script>
